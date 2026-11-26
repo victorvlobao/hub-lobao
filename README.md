@@ -1,18 +1,29 @@
 # Lobão Hub · Hub do Assessor
 
-Ferramentas de apoio para assessoria de investimentos, num único `index.html`.
+Ferramentas de apoio para assessoria de investimentos, num único `index.html`, no visual preto e amarelo.
 
-## O que tem
-- **Montar carteira**: alocação nas 9 classes, valor total, alvo por classe e modo apresentação com PDF.
-- **Simular troca**: posição atual × proposta, com IR regressivo, ponto de equilíbrio e gráfico.
-- **Comparações**: isento × tributado (LCI/LCA × CDB), líquido de IR e taxa equivalente.
+**No ar:** https://victorvlobao.github.io/hub-lobao/
 
-Os dados ficam no `localStorage` do navegador; nada é enviado para servidor.
+## Ferramentas
+| Grupo | Ferramenta |
+|---|---|
+| Pipeline | Pipes (captação, alocação, seguros, consórcio) · Clientes · Agenda · Metas · Histórico · Minha base |
+| Assessoria | Montar carteira · Simular troca · Comparações (isento × tributado) · Planejamento · Renda variável (estruturadas) |
+| Patrimônio | Venda de RV (e-mail de "de acordo" e DARF) · Proteção e sucessão |
+| Mercado | Gráficos de mercado · FIIs e ações · Radar de notícias |
+| Materiais | Apresentação (boas-vindas, portabilidade, revisão, PJ) |
 
-## Publicar no GitHub Pages
-1. Suba estes arquivos para um repositório (ex.: `hub-lobao`), na branch `main`.
-2. Em **Settings → Pages → Build and deployment → Source**, escolha **GitHub Actions**.
-3. O workflow `Publicar Hub` roda a cada push. O link fica em `https://SEU-USUARIO.github.io/hub-lobao/`.
+## Dados
+- **Seus dados** (clientes, pipes, metas, carteiras) ficam só no `localStorage` do navegador. Nada vai para o GitHub. Use **Minha base → Salvar backup** para levar a outro aparelho.
+- **Dados de mercado** são coletados pelo `coletar.py` no GitHub Actions (dias úteis a cada 30 min) e publicados em `data/`:
+  - `mercado.json`: Yahoo Finance (índices, câmbio, commodities, ações) e Banco Central (Selic, CDI, IPCA 12m)
+  - `ativos.json`: FIIs e ações listados em `tickers.txt` (preço, variação, proventos e DY 12m)
+  - `noticias.json`: manchetes (só título e link) de InfoMoney, Money Times, Exame, g1, CNN Brasil, Bloomberg Línea, CNBC e outros
+
+Para acompanhar outros FIIs ou ações, edite `tickers.txt`.
+
+## Publicação
+O workflow `Publicar Hub` roda a cada push e nos horários agendados. O GitHub pausa agendamentos de repositórios sem atividade por 60 dias; se isso acontecer, é só rodar o workflow manualmente na aba Actions.
 
 ---
-Ferramenta de apoio. Simulações não constituem recomendação de investimento.
+Ferramenta de apoio ao trabalho do assessor. Simulações não constituem recomendação de investimento.

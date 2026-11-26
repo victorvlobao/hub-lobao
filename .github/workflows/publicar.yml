@@ -3,13 +3,18 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  schedule:
+    # dias úteis, das 8h às 20h (horário de Brasília), a cada 30 min
+    - cron: '*/30 11-23 * * 1-5'
+    # fim de semana, uma vez por dia
+    - cron: '0 13 * * 0,6'
 permissions:
   contents: read
   pages: write
   id-token: write
 concurrency:
   group: pages
-  cancel-in-progress: true
+  cancel-in-progress: false
 jobs:
   publicar:
     runs-on: ubuntu-latest
@@ -18,9 +23,21 @@ jobs:
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Coletar mercado, ativos e notícias
+        run: python coletar.py
+        continue-on-error: true
+        timeout-minutes: 10
+      - name: Montar o site
+        run: |
+          mkdir -p _site
+          cp index.html .nojekyll _site/
+          if [ -d data ]; then cp -r data _site/; fi
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: .
+          path: _site
       - id: deploy
         uses: actions/deploy-pages@v4
