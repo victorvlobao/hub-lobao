@@ -184,13 +184,13 @@ NOMES = {
     'VISC11': 'Vinci Shopping Centers', 'XPLG11': 'XP Log', 'BTLG11': 'BTG Logística', 'KNCR11': 'Kinea Rendimentos',
     'HGRU11': 'CSHG Renda Urbana', 'CPTS11': 'Capitânia Securities', 'RECR11': 'REC Recebíveis', 'VGHF11': 'Valora Hedge Fund',
     'TRXF11': 'TRX Real Estate', 'PVBI11': 'VBI Prime Properties', 'HSML11': 'HSI Malls', 'BRCO11': 'Bresco Logística',
-    'KNIP11': 'Kinea Índices de Preços', 'IRDM11': 'Iridium Recebíveis', 'RBRR11': 'RBR Rendimento High Grade',
+    'KNIP11': 'Kinea Índices de Preços', 'GGRC11': 'GGR Covepi Renda', 'RBRR11': 'RBR Rendimento High Grade',
     'VILG11': 'Vinci Logística', 'HGCR11': 'CSHG Recebíveis', 'KNSC11': 'Kinea Securities', 'MCCI11': 'Mauá Capital Recebíveis',
     'ALZR11': 'Alianza Trust', 'GARE11': 'Guardian Real Estate',
     'PETR4': 'Petrobras', 'VALE3': 'Vale', 'ITUB4': 'Itaú Unibanco', 'BBAS3': 'Banco do Brasil', 'BBDC4': 'Bradesco',
     'WEGE3': 'WEG', 'ABEV3': 'Ambev', 'B3SA3': 'B3', 'ITSA4': 'Itaúsa', 'TAEE11': 'Taesa', 'EGIE3': 'Engie Brasil',
-    'SUZB3': 'Suzano', 'RENT3': 'Localiza', 'PRIO3': 'PRIO', 'ELET3': 'Eletrobras', 'BBSE3': 'BB Seguridade',
-    'CMIG4': 'Cemig', 'SANB11': 'Santander Brasil', 'VIVT3': 'Vivo', 'CPLE6': 'Copel',
+    'SUZB3': 'Suzano', 'RENT3': 'Localiza', 'PRIO3': 'PRIO', 'EQTL3': 'Equatorial', 'BBSE3': 'BB Seguridade',
+    'CMIG4': 'Cemig', 'SANB11': 'Santander Brasil', 'VIVT3': 'Vivo', 'CPLE3': 'Copel',
 }
 
 
@@ -265,12 +265,10 @@ FEEDS = [
     ('Money Times', 'https://www.moneytimes.com.br/feed/', 'pt'),
     ('Exame', 'https://exame.com/feed/', 'pt'),
     ('g1 Economia', 'https://g1.globo.com/rss/g1/economia/', 'pt'),
-    ('CNN Brasil', 'https://www.cnnbrasil.com.br/economia/feed/', 'pt'),
     ('Bloomberg Línea', 'https://www.bloomberglinea.com.br/arc/outboundfeeds/rss/?outputType=xml', 'pt'),
     ('Seu Dinheiro', 'https://www.seudinheiro.com/feed/', 'pt'),
     ('CNBC', 'https://www.cnbc.com/id/100003114/device/rss/rss.html', 'en'),
     ('MarketWatch', 'https://feeds.content.dowjones.io/public/rss/mw_topstories', 'en'),
-    ('Yahoo Finance', 'https://finance.yahoo.com/news/rssindex', 'en'),
 ]
 TEMAS = [
     ('Juros & câmbio', r'selic|copom|juros|\bjuro|dólar|dolar|câmbio|cambio|inflaç|ipca|igp|tesouro|banco central|\bbc\b|fed\b|federal reserve|powell|galípolo|galipolo|treasur|yield|rate cut|rate hike|interest rate|inflation|\bcpi\b|fiscal|arcabouço|dívida pública'),
