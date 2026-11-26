@@ -26,10 +26,13 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - name: Instalar dependências
+        run: pip install --quiet yfinance
+        continue-on-error: true
       - name: Coletar mercado, ativos e notícias
         run: python coletar.py
         continue-on-error: true
-        timeout-minutes: 10
+        timeout-minutes: 12
       - name: Montar o site
         run: |
           mkdir -p _site

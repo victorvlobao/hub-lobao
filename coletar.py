@@ -12,6 +12,12 @@ import json, os, re, sys, time, html, datetime as dt, urllib.request, urllib.par
 import xml.etree.ElementTree as ET
 from email.utils import parsedate_to_datetime
 
+try:
+    import yfinance as yf
+    import pandas as pd
+except Exception:
+    yf = None
+
 OUT = 'data'
 UA = {'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36',
       'Accept': '*/*', 'Accept-Language': 'pt-BR,pt;q=0.9,en;q=0.8'}
@@ -22,7 +28,7 @@ def log(*a):
     print(*a, flush=True)
 
 
-def baixar(url, timeout=25, tentativas=3):
+def baixar(url, timeout=15, tentativas=2):
     erro = None
     for i in range(tentativas):
         try:
@@ -65,6 +71,28 @@ def yahoo(sym, rng='5y', itv='1d', div=False):
         except Exception as e:
             erro = e
     raise erro
+
+
+def yf_lote(syms, period, actions=False):
+    """Baixa vários tickers de uma vez pelo yfinance. Retorna {sym: (serie, dividendos)}."""
+    df = yf.download(syms, period=period, interval='1d', group_by='ticker', auto_adjust=False,
+                     actions=actions, threads=True, progress=False)
+    out = {}
+    for s in syms:
+        try:
+            sub = df[s] if isinstance(df.columns, pd.MultiIndex) and s in df.columns.get_level_values(0) else df
+            close = sub['Close'].dropna()
+            serie = [(int(pd.Timestamp(ts).timestamp() // 86400), float(v)) for ts, v in close.items()]
+            if not serie:
+                raise ValueError('série vazia')
+            divs = []
+            if actions and 'Dividends' in sub:
+                d = sub['Dividends'].fillna(0)
+                divs = [(int(pd.Timestamp(ts).timestamp()), float(v)) for ts, v in d.items() if v and v > 0]
+            out[s] = (serie, divs)
+        except Exception as e:
+            log(f'  falhou {s}: {e}')
+    return out
 
 
 def arred(v):
@@ -115,7 +143,18 @@ def bcb(serie):
 def coletar_mercado():
     log('Mercado…')
     ativos = []
-    for sym, nome, grupo, moeda in MERCADO:
+    if yf is not None:
+        dados = yf_lote([m[0] for m in MERCADO], '5y')
+        for sym, nome, grupo, moeda in MERCADO:
+            if sym not in dados:
+                continue
+            serie = dados[sym][0]
+            preco = serie[-1][1]
+            vd, v12 = variacoes(serie, preco)
+            ativos.append({'id': sym, 'nome': nome, 'grupo': grupo, 'moeda': moeda, 'ultimo': arred(preco),
+                           'var_dia': vd, 'var_12m': v12, 'serie': [[k, arred(c)] for k, c in serie]})
+        log(f'  yfinance: {len(ativos)} de {len(MERCADO)}')
+    for sym, nome, grupo, moeda in ([] if ativos else MERCADO):
         try:
             res, serie = yahoo(sym)
             preco = res['meta'].get('regularMarketPrice') or serie[-1][1]
@@ -140,6 +179,21 @@ def coletar_mercado():
 
 
 # ---------------------------------------------------------------- FIIs e ações
+NOMES = {
+    'MXRF11': 'Maxi Renda', 'HGLG11': 'CSHG Logística', 'KNRI11': 'Kinea Renda Imobiliária', 'XPML11': 'XP Malls',
+    'VISC11': 'Vinci Shopping Centers', 'XPLG11': 'XP Log', 'BTLG11': 'BTG Logística', 'KNCR11': 'Kinea Rendimentos',
+    'HGRU11': 'CSHG Renda Urbana', 'CPTS11': 'Capitânia Securities', 'RECR11': 'REC Recebíveis', 'VGHF11': 'Valora Hedge Fund',
+    'TRXF11': 'TRX Real Estate', 'PVBI11': 'VBI Prime Properties', 'HSML11': 'HSI Malls', 'BRCO11': 'Bresco Logística',
+    'KNIP11': 'Kinea Índices de Preços', 'IRDM11': 'Iridium Recebíveis', 'RBRR11': 'RBR Rendimento High Grade',
+    'VILG11': 'Vinci Logística', 'HGCR11': 'CSHG Recebíveis', 'KNSC11': 'Kinea Securities', 'MCCI11': 'Mauá Capital Recebíveis',
+    'ALZR11': 'Alianza Trust', 'GARE11': 'Guardian Real Estate',
+    'PETR4': 'Petrobras', 'VALE3': 'Vale', 'ITUB4': 'Itaú Unibanco', 'BBAS3': 'Banco do Brasil', 'BBDC4': 'Bradesco',
+    'WEGE3': 'WEG', 'ABEV3': 'Ambev', 'B3SA3': 'B3', 'ITSA4': 'Itaúsa', 'TAEE11': 'Taesa', 'EGIE3': 'Engie Brasil',
+    'SUZB3': 'Suzano', 'RENT3': 'Localiza', 'PRIO3': 'PRIO', 'ELET3': 'Eletrobras', 'BBSE3': 'BB Seguridade',
+    'CMIG4': 'Cemig', 'SANB11': 'Santander Brasil', 'VIVT3': 'Vivo', 'CPLE6': 'Copel',
+}
+
+
 def ler_tickers():
     fiis, acoes, atual = [], [], None
     for linha in open('tickers.txt', encoding='utf-8'):
@@ -158,7 +212,28 @@ def ler_tickers():
 def coletar_ativos():
     log('FIIs e ações…')
     out = []
-    for t, tipo in ler_tickers():
+    lista = ler_tickers()
+    if yf is not None:
+        dados = yf_lote([t + '.SA' for t, _ in lista], '1y', actions=True)
+        limite = AGORA.timestamp() - 365 * 86400
+        for t, tipo in lista:
+            if t + '.SA' not in dados:
+                continue
+            serie, divs = dados[t + '.SA']
+            preco = serie[-1][1]
+            vd, v12 = variacoes(serie, preco)
+            dv = sorted(d for d in divs if d[0] >= limite)
+            soma = sum(a for _, a in dv)
+            closes = [c for _, c in serie]
+            semanal = serie[::5] + ([serie[-1]] if (len(serie) - 1) % 5 else [])
+            out.append({'t': t, 'tipo': tipo, 'nome': NOMES.get(t, ''), 'preco': arred(preco), 'var_dia': vd, 'var_12m': v12,
+                        'min52': arred(min(closes)), 'max52': arred(max(closes)),
+                        'div12m': round(soma, 4) if soma else 0, 'dy12m': round(soma / preco * 100, 2) if soma and preco else 0,
+                        'ult_div': ({'data': dt.datetime.fromtimestamp(dv[-1][0], dt.timezone.utc).strftime('%Y-%m-%d'),
+                                     'valor': round(dv[-1][1], 4)} if dv else None),
+                        'serie': [[k, arred(c)] for k, c in semanal]})
+        log(f'  yfinance: {len(out)} de {len(lista)}')
+    for t, tipo in ([] if out else lista):
         try:
             res, serie = yahoo(t + '.SA', rng='1y', itv='1d', div=True)
             meta = res['meta']
@@ -263,8 +338,8 @@ def coletar_noticias():
 
 
 if __name__ == '__main__':
-    etapas = sys.argv[1:] or ['mercado', 'ativos', 'noticias']
-    for nome, fn in (('mercado', coletar_mercado), ('ativos', coletar_ativos), ('noticias', coletar_noticias)):
+    etapas = sys.argv[1:] or ['noticias', 'mercado', 'ativos']
+    for nome, fn in (('noticias', coletar_noticias), ('mercado', coletar_mercado), ('ativos', coletar_ativos)):
         if nome not in etapas:
             continue
         try:
