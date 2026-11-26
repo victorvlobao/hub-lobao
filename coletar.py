@@ -73,7 +73,7 @@ def yahoo(sym, rng='5y', itv='1d', div=False):
     raise erro
 
 
-def yf_lote(syms, period, actions=False):
+def yf_lote(syms, period, actions=False, _retry=False):
     """Baixa vários tickers de uma vez pelo yfinance. Retorna {sym: (serie, dividendos)}."""
     df = yf.download(syms, period=period, interval='1d', group_by='ticker', auto_adjust=False,
                      actions=actions, threads=True, progress=False)
@@ -92,6 +92,11 @@ def yf_lote(syms, period, actions=False):
             out[s] = (serie, divs)
         except Exception as e:
             log(f'  falhou {s}: {e}')
+    faltam = [s for s in syms if s not in out]
+    if faltam and not _retry:
+        log(f'  tentando de novo: {", ".join(faltam)}')
+        time.sleep(3)
+        out.update(yf_lote(faltam, period, actions, _retry=True))
     return out
 
 
