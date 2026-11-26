@@ -1,0 +1,964 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hub do Assessor · Lobão Hub</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0a0a0a">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,800;1,900&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{
+  --bg:#0a0a0a; --card:#151515; --card2:#1d1d1d; --line:#2b2b2b;
+  --y:#F5C400; --y2:#FFD84D; --tx:#f5f5f5; --mut:#9b9b9b; --red:#ff5a4f;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{
+  background:radial-gradient(ellipse 120% 60% at 50% -10%,#3a3109 0%,#141206 35%,#0a0a0a 60%) no-repeat,var(--bg);
+  color:var(--tx);font-family:Inter,system-ui,-apple-system,sans-serif;min-height:100vh;
+}
+.wrap{max-width:1080px;margin:0 auto;padding:20px 20px 60px}
+
+/* ---------- toolbar ---------- */
+.toolbar{position:sticky;top:0;z-index:20;background:rgba(10,10,10,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.toolbar .in{max-width:1080px;margin:0 auto;padding:10px 20px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.seg{display:flex;background:var(--card2);border:1px solid var(--line);border-radius:4px;overflow:hidden}
+.seg button{background:none;border:0;color:var(--mut);font:800 11px Inter;letter-spacing:.1em;text-transform:uppercase;padding:9px 12px;cursor:pointer}
+.seg button.on{background:var(--y);color:#111}
+.tb{background:var(--card2);border:1px solid var(--line);color:var(--tx);font:700 10.5px Inter;letter-spacing:.08em;text-transform:uppercase;padding:9px 10px;border-radius:4px;cursor:pointer}
+.tb:hover{border-color:var(--y);color:var(--y)}
+.tb.danger:hover{border-color:var(--red);color:var(--red)}
+.sp{flex:1}
+
+/* ---------- header ---------- */
+.head{text-align:center;padding:34px 0 26px}
+.eyebrow{color:var(--y);font-weight:800;font-size:13px;letter-spacing:.32em;text-transform:uppercase}
+.title{font-weight:900;font-style:italic;text-transform:uppercase;font-size:clamp(38px,8vw,84px);line-height:1;margin:12px 0 18px;letter-spacing:-.01em;text-shadow:0 0 28px rgba(255,255,255,.12)}
+.title .y{color:var(--y);text-shadow:0 0 28px rgba(245,196,0,.35)}
+.tags{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.tag{font-weight:800;font-size:13px;letter-spacing:.18em;text-transform:uppercase;padding:9px 22px;clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%)}
+.tag.y{background:var(--y);color:#111}
+.tag.o{background:#3a3a3a;position:relative;color:#eee}
+.tag.o::before{content:"";position:absolute;inset:1px;background:#121212;clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%);z-index:-1}
+.tag.o{isolation:isolate}
+
+/* ---------- cards ---------- */
+.skew{clip-path:polygon(14px 0,100% 0,calc(100% - 14px) 100%,0 100%)}
+.hero{position:relative;background:linear-gradient(180deg,#1b1b1b,#121212);padding:30px 50px 26px 60px;margin-top:8px}
+.hero::before{content:"";position:absolute;left:14px;top:0;bottom:0;width:5px;background:var(--y);transform:skewX(-7deg);transform-origin:bottom}
+.lbl{font-weight:800;font-size:12px;letter-spacing:.26em;text-transform:uppercase;color:var(--mut)}
+.lbl.y{color:var(--y)}
+.hero-row{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap}
+.big{font-weight:900;font-style:italic;font-size:clamp(44px,9vw,92px);line-height:1;margin-top:10px;letter-spacing:-.02em}
+.hbadge{background:var(--y);color:#111;text-align:center;padding:12px 30px;clip-path:polygon(12px 0,100% 0,calc(100% - 12px) 100%,0 100%)}
+.hbadge b{display:block;font-weight:900;font-style:italic;font-size:38px;line-height:1}
+.hbadge span{font-weight:800;font-size:11px;letter-spacing:.2em}
+.hsub{display:flex;justify-content:space-between;color:#cfcfcf;font-weight:600;font-size:14px;letter-spacing:.06em;margin-top:18px;flex-wrap:wrap;gap:8px}
+
+.gap{margin-top:12px;padding:10px 18px;background:#1a1a1a;border-left:3px solid #777;font-size:13px;color:#ccc}
+.gap b{color:#fff}.gap.ok{border-color:#7CC47C;color:#7CC47C}.gap.bad{border-color:var(--red);color:var(--red);background:#2a1212}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:18px}
+.stat{background:var(--card);padding:20px 34px;position:relative}
+.stat::before{content:"";position:absolute;top:0;left:14px;right:0;height:3px;background:#444}
+.stat.hl::before{background:var(--y)}
+.stat .v{font-weight:900;font-style:italic;font-size:clamp(26px,4.6vw,40px);margin:6px 0 4px}
+.stat .v.y{color:var(--y)}
+.stat .s{color:var(--mut);font-size:13px}
+
+.divider{display:flex;align-items:center;gap:16px;margin:42px 0 20px}
+.divider::before,.divider::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,#5a4a00)}
+.divider::after{background:linear-gradient(90deg,#5a4a00,transparent)}
+.divider span{color:var(--y);font-weight:800;font-size:13px;letter-spacing:.3em;text-transform:uppercase;white-space:nowrap}
+
+/* ---------- allocation ---------- */
+.alloc{display:grid;grid-template-columns:260px 1fr;gap:30px;background:var(--card);padding:28px 40px;align-items:center}
+.donut{position:relative;width:240px;height:240px;margin:0 auto}
+.donut svg{width:100%;height:100%;transform:rotate(-90deg)}
+.donut .c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.donut .c b{font-weight:900;font-style:italic;font-size:30px}
+.donut .c span{font-size:11px;letter-spacing:.22em;color:var(--mut);font-weight:700}
+.leg{display:flex;flex-direction:column;gap:12px}
+.lr{display:grid;grid-template-columns:14px 1fr auto;gap:4px 12px;align-items:center}
+.lr .dot{width:12px;height:12px;transform:skewX(-12deg)}
+.lr .n{font-weight:800;font-size:14px;text-transform:uppercase;letter-spacing:.02em}
+.lr .p{font-weight:900;font-style:italic;font-size:16px;text-align:right}
+.lr .bar{grid-column:2/4;height:6px;background:#2a2a2a;position:relative}
+.lr .bar i{position:absolute;left:0;top:0;bottom:0}
+.lr .bar .mk{position:absolute;top:-4px;bottom:-4px;width:2px;background:#fff}
+.lr .sub{grid-column:2/4;font-size:12px;color:var(--mut);display:flex;justify-content:space-between}
+.empty{color:var(--mut);text-align:center;padding:30px;font-size:14px}
+
+/* ---------- classes ---------- */
+.cls{margin-top:22px}
+.cls-h{display:flex;align-items:stretch;background:linear-gradient(90deg,#2c2505,#161616 60%);min-height:58px}
+.cls-h .num{background:var(--y);color:#111;font-weight:900;font-style:italic;font-size:24px;width:68px;display:flex;align-items:center;justify-content:center;clip-path:polygon(14px 0,100% 0,calc(100% - 14px) 100%,0 100%)}
+.cls-h .nm{flex:1;display:flex;align-items:center;gap:12px;padding:0 18px;font-weight:900;font-size:clamp(16px,2.6vw,22px);text-transform:uppercase;letter-spacing:.01em}
+.cls-h .nm i{width:12px;height:12px;transform:skewX(-12deg);flex:none}
+.cls-h .tt{background:#fff;color:#111;font-weight:900;font-size:clamp(15px,2.4vw,22px);display:flex;flex-direction:column;align-items:flex-end;justify-content:center;padding:6px 22px;margin:7px 10px 7px 0;min-width:150px}
+.cls-h .tt small{font-size:11px;font-weight:800;letter-spacing:.12em;color:#555}
+.rows{background:var(--card)}
+.row{display:grid;grid-template-columns:2.2fr 1.2fr 1fr 1fr .7fr;gap:12px;padding:14px 24px 14px 28px;border-top:1px solid #222;align-items:center}
+.row.hd{border-top:0;padding-top:12px;padding-bottom:8px}
+.row.hd div{font-size:10.5px;letter-spacing:.2em;font-weight:800;color:var(--mut);text-transform:uppercase}
+.row .a{font-weight:800;font-size:15px}
+.row .a small{display:block;font-weight:500;color:var(--mut);font-size:12px;margin-top:2px}
+.row .r{text-align:right}
+.row .val{font-weight:900;font-size:15px}
+.row .pc{color:var(--y);font-weight:800;font-style:italic}
+.row .k{display:none}
+
+/* ---------- edit ---------- */
+.panel{background:var(--card);padding:22px 28px;margin-top:6px;border:1px dashed #3a3a3a}
+.panel h4{font-size:12px;letter-spacing:.24em;color:var(--y);font-weight:800;text-transform:uppercase;margin-bottom:14px}
+.fgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.fld label{display:block;font-size:10.5px;letter-spacing:.16em;font-weight:800;color:var(--mut);text-transform:uppercase;margin-bottom:5px}
+input,select,textarea{width:100%;background:#0e0e0e;border:1px solid #333;color:var(--tx);font:500 14px Inter;padding:9px 10px;border-radius:3px;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--y)}
+textarea{min-height:80px;resize:vertical}
+.erow{display:grid;grid-template-columns:2fr 1.3fr 1.1fr 1.1fr 1.1fr 34px;gap:8px;padding:10px 20px;border-top:1px solid #222;align-items:center}
+.erow.hd{border-top:0}
+.erow.hd div{font-size:10px;letter-spacing:.16em;font-weight:800;color:var(--mut);text-transform:uppercase}
+.del{background:none;border:1px solid #333;color:var(--mut);height:36px;border-radius:3px;cursor:pointer;font-size:16px}
+.del:hover{border-color:var(--red);color:var(--red)}
+.efoot{display:flex;gap:12px;align-items:center;padding:12px 20px 16px;flex-wrap:wrap}
+.add{background:none;border:1px dashed var(--y);color:var(--y);font:800 12px Inter;letter-spacing:.12em;text-transform:uppercase;padding:9px 14px;cursor:pointer;border-radius:3px}
+.add:hover{background:var(--y);color:#111}
+.meta{display:flex;align-items:center;gap:8px;margin-left:auto;font-size:11px;letter-spacing:.14em;font-weight:800;color:var(--mut);text-transform:uppercase}
+.meta input{width:80px;text-align:right}
+
+.note{background:var(--card);padding:24px 34px;margin-top:22px;border-left:4px solid var(--y)}
+.note p{margin-top:10px;color:#ddd;line-height:1.6;white-space:pre-wrap;font-size:15px}
+.foot{display:flex;justify-content:space-between;color:#777;font-size:12px;margin-top:30px;gap:12px;flex-wrap:wrap}
+.disc{color:#666;font-size:11px;line-height:1.5;margin-top:14px}
+
+/* ---------- responsive ---------- */
+@media (max-width:760px){
+  .alloc{grid-template-columns:1fr;padding:24px}
+  .fgrid{grid-template-columns:1fr 1fr}
+  .hero{padding:24px 28px 22px 40px}
+  .stat{padding:16px 24px}
+  .row{grid-template-columns:1fr 1fr;padding:14px 18px}
+  .row.hd{display:none}
+  .row .a{grid-column:1/3}
+  .row .k{display:block;font-size:10px;letter-spacing:.16em;color:var(--mut);font-weight:800;text-transform:uppercase;margin-bottom:2px}
+  .row .r{text-align:left}
+  .erow{grid-template-columns:1fr 1fr;padding:12px 14px}
+  .erow.hd{display:none}
+  .erow .full{grid-column:1/3}
+  .del{width:100%}
+  .cls-h .tt{min-width:0;padding:6px 12px}
+  .cls-h .num{width:52px;font-size:20px}
+}
+@media (max-width:460px){
+  .stats{grid-template-columns:1fr}
+  .fgrid{grid-template-columns:1fr}
+}
+
+/* ---------- tabs ---------- */
+[hidden]{display:none!important}
+.seg.tabs button{padding:9px 14px}
+.seg.tabs button.on{background:#fff;color:#111}
+
+/* ---------- comparador ---------- */
+.c-sec{margin-top:22px}
+.c-body{background:var(--card);padding:20px 24px 22px}
+.c-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+label.c-f{display:flex;flex-direction:column;gap:5px;font-size:10.5px;letter-spacing:.14em;font-weight:800;color:var(--mut);text-transform:uppercase}
+label.c-chk{flex-direction:row;align-items:center;gap:10px;padding-top:20px;color:var(--tx);letter-spacing:.08em}
+label.c-chk input{width:18px;height:18px;accent-color:var(--y)}
+#cmp input:disabled{opacity:.4}
+.c-btn{background:var(--y);color:#111;border:0;font:900 12px Inter;letter-spacing:.14em;text-transform:uppercase;padding:11px 20px;cursor:pointer;clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%)}
+.c-btn:hover{background:var(--y2)}
+.c-btn.sec{background:#2c2c2c;color:#eee}.c-btn.sec:hover{background:#3a3a3a}
+.c-btn.del{background:#2a1212;color:var(--red)}
+.c-btn.sm{padding:7px 13px;font-size:10.5px}
+.c-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;align-items:center}
+.c-tbl{overflow-x:auto}
+.c-tbl table{width:100%;border-collapse:collapse;min-width:820px;font-size:13px}
+.c-tbl th{font-size:10px;letter-spacing:.16em;color:var(--mut);font-weight:800;text-transform:uppercase;text-align:left;padding:10px 8px;border-bottom:1px solid #2a2a2a}
+.c-tbl td{padding:11px 8px;border-bottom:1px solid #222;white-space:nowrap}
+.c-tbl td b{font-weight:800}
+.c-tbl tr.sel td{background:#2c2505}
+.c-two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.c-box{background:#101010;border:1px solid #262626;padding:16px 18px}
+.c-box h3{font-size:12px;letter-spacing:.2em;color:var(--y);font-weight:800;text-transform:uppercase;margin-bottom:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.c-pill{background:var(--y);color:#111;font-size:11px;padding:3px 12px;letter-spacing:.06em;clip-path:polygon(5px 0,100% 0,calc(100% - 5px) 100%,0 100%)}
+.c-detail div{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px dashed #2a2a2a;font-size:13px}
+.c-detail span{color:var(--mut)}
+.c-verdict{padding:16px 26px;font-weight:900;font-style:italic;font-size:clamp(16px,2.6vw,22px);text-transform:uppercase;margin-bottom:16px}
+.c-verdict.good{background:var(--y);color:#111}
+.c-verdict.bad{background:#2a1212;color:var(--red);border-left:4px solid var(--red)}
+.c-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px}
+.c-kpi{background:#101010;padding:16px 28px;position:relative}
+.c-kpi::before{content:"";position:absolute;top:0;left:14px;right:0;height:3px;background:#444}
+.c-kpi.hl::before{background:var(--y)}
+.c-kpi .v{font-weight:900;font-style:italic;font-size:clamp(18px,2.6vw,24px);margin:6px 0 3px}
+.c-kpi .s{color:var(--mut);font-size:12px}
+.pos{color:#7CC47C}.neg{color:var(--red)}
+.c-chart{position:relative;height:360px}
+.c-note{font-size:12px;color:#777;margin-top:12px;line-height:1.5}
+.c-empty{color:var(--mut);padding:16px 0;font-size:14px}
+@media (max-width:760px){.c-two{grid-template-columns:1fr}.c-kpis{grid-template-columns:1fr 1fr}.c-body{padding:16px}}
+@media (max-width:460px){.c-kpis{grid-template-columns:1fr}}
+
+/* ================= HUB: sidebar + rotas ================= */
+.side{position:fixed;left:0;top:0;bottom:0;width:236px;background:#070707;border-right:1px solid #1d1d1d;z-index:30;display:flex;flex-direction:column;padding:24px 14px 18px;overflow-y:auto}
+.main{margin-left:236px;min-height:100vh}
+.brand{font-weight:900;font-style:italic;font-size:27px;letter-spacing:-.01em;padding:0 8px;text-decoration:none;color:var(--tx);line-height:1}
+.brand span{color:var(--y)}
+.brand-sub{font-size:9.5px;letter-spacing:.3em;color:var(--mut);font-weight:800;padding:8px 8px 10px;text-transform:uppercase}
+.nav-g{font-size:9.5px;letter-spacing:.28em;color:#5f5f5f;font-weight:800;margin:18px 8px 6px;text-transform:uppercase}
+.nav{display:flex;flex-direction:column;gap:2px}
+.nav a{display:flex;align-items:center;gap:10px;padding:10px 12px;color:#bdbdbd;text-decoration:none;font-weight:800;font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+.nav a:hover{color:#fff;background:#121212}
+.nav a .n{font-size:10px;color:#5f5f5f;font-style:italic;font-weight:900;width:18px}
+.nav a.on{color:#111;background:var(--y);clip-path:polygon(0 0,100% 0,calc(100% - 8px) 100%,0 100%)}
+.nav a.on .n{color:#111}
+.nav a.soon{color:#555;cursor:default}
+.nav a.soon:hover{background:none;color:#555}
+.nav a.soon em{margin-left:auto;font-style:normal;font-size:8.5px;letter-spacing:.14em;border:1px solid #333;padding:2px 5px;color:#777}
+.side-foot{margin-top:auto;padding:18px 8px 0;font-size:10px;letter-spacing:.12em;color:#555;line-height:1.6;text-transform:uppercase}
+.side-foot b{color:#999}
+@media (max-width:900px){
+  .side{position:sticky;top:0;bottom:auto;width:auto;flex-direction:row;align-items:center;overflow-x:auto;padding:10px 14px;border-right:0;border-bottom:1px solid #1d1d1d;gap:6px}
+  .main{margin-left:0}
+  .brand{font-size:19px;padding:0 10px 0 0;white-space:nowrap}
+  .brand-sub,.nav-g,.side-foot,.nav a.soon{display:none}
+  .nav{flex-direction:row}
+  .nav a{white-space:nowrap;padding:8px 10px;font-size:10.5px}
+  .toolbar{top:54px}
+}
+
+/* ---------- visão geral ---------- */
+.home-hero{display:grid;grid-template-columns:1.35fr 1fr;gap:16px;margin-top:6px}
+.hh-l{background:linear-gradient(160deg,#1d1a08,#121212 55%);padding:34px 44px 30px 54px;position:relative}
+.hh-l::before{content:"";position:absolute;left:18px;top:0;bottom:0;width:5px;background:var(--y)}
+.hh-big{font-weight:900;font-style:italic;text-transform:uppercase;font-size:clamp(26px,3.6vw,40px);line-height:1.05;margin:12px 0 14px}
+.hh-big .y{color:var(--y)}
+.hh-p{color:#bbb;font-size:14.5px;line-height:1.55;max-width:460px}
+.cta{display:inline-flex;align-items:center;gap:10px;margin-top:22px;background:var(--y);color:#111;text-decoration:none;font-weight:900;font-size:12px;letter-spacing:.16em;text-transform:uppercase;padding:13px 24px;clip-path:polygon(9px 0,100% 0,calc(100% - 9px) 100%,0 100%)}
+.cta:hover{background:var(--y2)}
+.steps{display:flex;gap:26px;margin-top:26px;padding-top:16px;border-top:1px solid #2a2a2a;font-size:12px;color:#999;flex-wrap:wrap}
+.steps b{color:var(--y);font-style:italic;margin-right:6px}
+.hh-r{background:var(--card);padding:26px 34px}
+.mini-g{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:14px}
+.mini-res{margin-top:18px;padding-top:14px;border-top:1px solid #2a2a2a}
+.mini-bar{display:grid;grid-template-columns:40px 1fr auto;gap:10px;align-items:center;font-size:12px;font-weight:800;margin-top:8px}
+.mini-bar i{display:block;height:8px;background:#2a2a2a;position:relative}
+.mini-bar i b{position:absolute;left:0;top:0;bottom:0}
+.mini-adv{display:flex;justify-content:space-between;align-items:baseline}
+.mini-adv b{font-weight:900;font-style:italic;font-size:24px;color:var(--y)}
+.lnk{color:var(--y);font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;text-decoration:none}
+.tools{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.tool{background:var(--card);padding:22px 30px 20px;text-decoration:none;color:var(--tx);position:relative;display:flex;flex-direction:column;min-height:170px;transition:background .15s}
+.tool::before{content:"";position:absolute;top:0;left:14px;right:0;height:3px;background:#3a3a3a}
+.tool.live::before{background:var(--y)}
+.tool.live:hover{background:#1c1a0f}
+.tool .tn{display:flex;justify-content:space-between;font-size:11px;font-weight:900;font-style:italic;color:#666}
+.tool h3{font-weight:900;font-size:17px;text-transform:uppercase;margin:12px 0 8px;letter-spacing:.01em}
+.tool p{color:#9b9b9b;font-size:13px;line-height:1.5;flex:1}
+.tool .tf{display:flex;justify-content:space-between;align-items:center;margin-top:14px;font-size:10px;letter-spacing:.22em;font-weight:800;color:#666;text-transform:uppercase}
+.tool.live .tf span:last-child{color:var(--y);font-size:16px;letter-spacing:0}
+.tool .badge{background:var(--y);color:#111;padding:2px 8px;font-style:normal;letter-spacing:.12em;font-size:9px}
+.tool:not(.live){opacity:.62}
+.tool:not(.live) .badge{background:#2a2a2a;color:#999}
+@media (max-width:1000px){.home-hero{grid-template-columns:1fr}.tools{grid-template-columns:1fr 1fr}}
+@media (max-width:560px){.tools{grid-template-columns:1fr}.hh-l{padding:26px 26px 24px 38px}.hh-r{padding:22px}.mini-g{grid-template-columns:1fr 1fr}}
+
+/* ---------- comparações ---------- */
+.q-two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.q-box{background:#101010;border:1px solid #262626;padding:16px 18px}
+.q-box h3{font-size:12px;letter-spacing:.2em;font-weight:800;text-transform:uppercase;margin-bottom:12px;display:flex;align-items:center;gap:10px}
+.q-box h3 i{width:12px;height:12px;transform:skewX(-12deg)}
+.q-tbl{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px}
+.q-tbl th{font-size:10px;letter-spacing:.16em;color:var(--mut);font-weight:800;text-transform:uppercase;text-align:right;padding:10px 8px;border-bottom:1px solid #2a2a2a}
+.q-tbl th:first-child,.q-tbl td:first-child{text-align:left}
+.q-tbl td{padding:11px 8px;border-bottom:1px solid #222;text-align:right}
+.q-tbl td.win{color:var(--y);font-weight:900;font-style:italic}
+@media (max-width:760px){.q-two{grid-template-columns:1fr}}
+@media print{.side{display:none!important}.main{margin-left:0}}
+
+/* ---------- print / PDF ---------- */
+@media print{
+  @page{size:A4;margin:10mm}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  body{background:#0a0a0a}
+  .toolbar,.panel,.efoot,.del,.no-print{display:none!important}
+  .cls,.alloc,.hero,.stat{break-inside:avoid}
+  .wrap{padding:0}
+}
+</style>
+</head>
+<body>
+<aside class="side no-print">
+  <a class="brand" href="#/home">LOBÃO<span>.</span>HUB</a>
+  <div class="brand-sub">Hub do Assessor</div>
+  <nav class="nav">
+    <a href="#/home" data-r="home"><span class="n">00</span>Visão geral</a>
+    <div class="nav-g">Assessoria</div>
+    <a href="#/carteira" data-r="carteira"><span class="n">01</span>Montar carteira</a>
+    <a href="#/comparador" data-r="comparador"><span class="n">02</span>Simular troca</a>
+    <a href="#/comparacoes" data-r="comparacoes"><span class="n">03</span>Comparações</a>
+    <div class="nav-g">Pipeline</div>
+    <a class="soon"><span class="n">04</span>Pipes<em>EM BREVE</em></a>
+    <a class="soon"><span class="n">05</span>Clientes<em>EM BREVE</em></a>
+    <a class="soon"><span class="n">06</span>Agenda<em>EM BREVE</em></a>
+    <a class="soon"><span class="n">07</span>Metas<em>EM BREVE</em></a>
+    <div class="nav-g">Mercado</div>
+    <a class="soon"><span class="n">08</span>Gráficos<em>EM BREVE</em></a>
+    <a class="soon"><span class="n">09</span>Radar<em>EM BREVE</em></a>
+  </nav>
+  <div class="side-foot"><b>Victor Lobão</b><br>Assessor de investimentos<br>Dados salvos neste navegador</div>
+</aside>
+<div class="main">
+<div class="toolbar no-print" id="toolbar">
+  <div class="in">
+    <div id="cartTools" style="display:contents">
+    <div class="seg">
+      <button data-act="mode" data-m="edit">Editar</button>
+      <button data-act="mode" data-m="view">Apresentar</button>
+    </div>
+    <div class="sp"></div>
+    <button class="tb" data-act="print">PDF / Imprimir</button>
+    <button class="tb" data-act="export">Salvar arquivo</button>
+    <button class="tb" data-act="import">Abrir arquivo</button>
+    <button class="tb" data-act="example">Exemplo</button>
+    <button class="tb danger" data-act="clear">Limpar</button>
+    <input type="file" id="file" accept=".json,application/json" hidden>
+    </div>
+  </div>
+</div>
+
+<div class="wrap" id="app" hidden></div>
+
+<div class="wrap" id="home" hidden>
+  <div class="head">
+    <div class="eyebrow" id="homeDate">Hub do assessor</div>
+    <div class="title">Hub do <span class="y">assessor</span></div>
+    <div class="tags"><span class="tag y">Victor Lobão</span><span class="tag o">Assessoria de investimentos</span></div>
+  </div>
+  <div class="home-hero">
+    <div class="hh-l skew">
+      <div class="lbl y">Da conversa à proposta</div>
+      <div class="hh-big">O patrimônio tem um objetivo. <span class="y">Comece por ele.</span></div>
+      <p class="hh-p">Defina a alocação, compare as alternativas e leve para o cliente um material claro, pronto para apresentar.</p>
+      <a class="cta" href="#/carteira">Montar uma carteira →</a>
+      <div class="steps"><span><b>01</b>Montar</span><span><b>02</b>Comparar</span><span><b>03</b>Apresentar</span></div>
+    </div>
+    <div class="hh-r skew">
+      <div class="mini-adv"><div class="lbl y">LCA ou CDB?</div><a class="lnk" href="#/comparacoes">Comparação completa →</a></div>
+      <div class="mini-g">
+        <label class="c-f" style="display:flex;flex-direction:column;gap:5px;font-size:10px;letter-spacing:.14em;font-weight:800;color:var(--mut)">LCA · % CDI<input id="mLca" value="94" inputmode="decimal"></label>
+        <label class="c-f" style="display:flex;flex-direction:column;gap:5px;font-size:10px;letter-spacing:.14em;font-weight:800;color:var(--mut)">CDB · % CDI<input id="mCdb" value="110" inputmode="decimal"></label>
+        <label class="c-f" style="display:flex;flex-direction:column;gap:5px;font-size:10px;letter-spacing:.14em;font-weight:800;color:var(--mut)">PRAZO<select id="mPrazo"><option value="180">6 meses</option><option value="365" selected>1 ano</option><option value="730">2 anos</option><option value="1095">3 anos</option><option value="1825">5 anos</option></select></label>
+      </div>
+      <div class="mini-res" id="miniRes"></div>
+    </div>
+  </div>
+  <div class="divider"><span>Ferramentas para cada decisão</span></div>
+  <div class="tools" id="tools"></div>
+  <div class="disc" style="margin-top:30px">Ferramenta de apoio ao trabalho do assessor. Simulações com premissas constantes; não constituem recomendação de investimento.</div>
+</div>
+
+<div class="wrap" id="calc" hidden>
+  <div class="head">
+    <div class="eyebrow">Isento × tributado · líquido de IR</div>
+    <div class="title">Compara<span class="y">ções</span></div>
+    <div class="tags"><span class="tag y">LCI · LCA · CDB</span><span class="tag o">Taxa equivalente</span></div>
+  </div>
+  <section class="c-sec">
+    <div class="cls-h"><div class="num">1</div><div class="nm">Cenário</div></div>
+    <div class="c-body"><div class="c-grid">
+      <label class="c-f">Valor investido (R$)<input id="qValor" value="100.000" inputmode="decimal"></label>
+      <label class="c-f">CDI esperado (% a.a.)<input id="qCdi" value="14,15" inputmode="decimal"></label>
+      <label class="c-f">IPCA esperado (% a.a.)<input id="qIpca" value="4,5" inputmode="decimal"></label>
+      <label class="c-f">Prazo (dias corridos)<input id="qDias" value="365" inputmode="numeric"></label>
+    </div></div>
+  </section>
+  <section class="c-sec">
+    <div class="cls-h"><div class="num">2</div><div class="nm">Ativos</div></div>
+    <div class="c-body"><div class="q-two">
+      <div class="q-box"><h3><i style="background:var(--y)"></i>Ativo A</h3><div class="c-grid">
+        <label class="c-f">Nome<input id="aNome" value="LCA"></label>
+        <label class="c-f">Indexador<select id="aTipo"><option value="CDI_PCT">% do CDI</option><option value="CDI_MAIS">CDI + taxa</option><option value="PRE">Prefixado</option><option value="IPCA_MAIS">IPCA + taxa</option></select></label>
+        <label class="c-f">Taxa<input id="aTaxa" value="94" inputmode="decimal"></label>
+        <label class="c-f c-chk"><input id="aIsento" type="checkbox" checked> Isento de IR</label>
+      </div></div>
+      <div class="q-box"><h3><i style="background:#fff"></i>Ativo B</h3><div class="c-grid">
+        <label class="c-f">Nome<input id="bNome" value="CDB"></label>
+        <label class="c-f">Indexador<select id="bTipo"><option value="CDI_PCT">% do CDI</option><option value="CDI_MAIS">CDI + taxa</option><option value="PRE">Prefixado</option><option value="IPCA_MAIS">IPCA + taxa</option></select></label>
+        <label class="c-f">Taxa<input id="bTaxa" value="110" inputmode="decimal"></label>
+        <label class="c-f c-chk"><input id="bIsento" type="checkbox"> Isento de IR</label>
+      </div></div>
+    </div></div>
+  </section>
+  <section class="c-sec">
+    <div class="cls-h"><div class="num">3</div><div class="nm">Resultado</div></div>
+    <div class="c-body">
+      <div id="qVerdict" class="c-verdict skew good"></div>
+      <div class="c-kpis" id="qKpis"></div>
+      <div class="lbl" style="margin:6px 0 4px">Por prazo de resgate</div>
+      <div class="c-tbl"><table class="q-tbl" style="min-width:560px"><thead><tr><th>Prazo</th><th>IR do tributado</th><th id="thA">A líquido</th><th id="thB">B líquido</th><th>Melhor</th></tr></thead><tbody id="qTbody"></tbody></table></div>
+      <p class="c-note">Pessoa física, taxas constantes no período, IR regressivo sobre o rendimento (22,5% até 180 dias, 20% até 360, 17,5% até 720, 15% acima). Não considera IOF (resgates em menos de 30 dias), FGC ou liquidez de cada emissão.</p>
+    </div>
+  </section>
+</div>
+
+
+<div class="wrap" id="cmp" hidden>
+  <div class="head">
+    <div class="eyebrow">Simulador de troca · IR regressivo</div>
+    <div class="title">Comparador <span class="y">de ativos</span></div>
+    <div class="tags"><span class="tag y">Renda fixa</span><span class="tag o">Manter × Trocar</span></div>
+  </div>
+
+  <section class="c-sec">
+    <div class="cls-h"><div class="num">1</div><div class="nm">Premissas de mercado</div></div>
+    <div class="c-body"><div class="c-grid">
+      <label class="c-f">CDI esperado (% a.a.)<input id="pCdi" inputmode="decimal" value="14,15"></label>
+      <label class="c-f">IPCA esperado (% a.a.)<input id="pIpca" inputmode="decimal" value="4,5"></label>
+    </div></div>
+  </section>
+
+  <section class="c-sec">
+    <div class="cls-h"><div class="num">2</div><div class="nm">Cadastrar investimento</div></div>
+    <div class="c-body">
+      <div class="c-grid">
+        <label class="c-f">Cliente<input id="fCli" placeholder="Nome do cliente"></label>
+        <label class="c-f">Ativo<input id="fAtivo" placeholder="Ex.: CDB Banco X"></label>
+        <label class="c-f">Indexador<select id="fTipo">
+          <option value="IPCA_MAIS">IPCA + taxa</option><option value="IPCA">IPCA (100%)</option>
+          <option value="CDI_PCT">% do CDI</option><option value="CDI_MAIS">CDI + taxa</option><option value="PRE">Prefixado</option></select></label>
+        <label class="c-f"><span id="fTaxaLbl">Taxa (% a.a.)</span><input id="fTaxa" inputmode="decimal" placeholder="4,00"></label>
+        <label class="c-f">Data de entrada<input id="fEntrada" type="date"></label>
+        <label class="c-f">Vencimento<input id="fVenc" type="date"></label>
+        <label class="c-f">Valor aplicado (R$)<input id="fAplic" inputmode="decimal" placeholder="100.000,00"></label>
+        <label class="c-f">Valor atual bruto (R$)<input id="fAtual" inputmode="decimal" placeholder="112.500,00"></label>
+        <label class="c-f c-chk"><input id="fIsento" type="checkbox"> Isento de IR</label>
+      </div>
+      <div class="c-actions"><button class="c-btn" id="btnAdd">Adicionar</button><button class="c-btn sec" id="btnCancel" hidden>Cancelar edição</button></div>
+    </div>
+  </section>
+
+  <section class="c-sec">
+    <div class="cls-h"><div class="num">3</div><div class="nm">Carteira dos clientes</div></div>
+    <div class="c-body">
+      <div class="c-grid" style="margin-bottom:8px"><label class="c-f">Filtrar cliente<select id="fFiltro"><option value="">Todos</option></select></label></div>
+      <div class="c-tbl"><table>
+        <thead><tr><th>Cliente</th><th>Ativo</th><th>Indexador</th><th>Entrada</th><th>Vencimento</th><th>Aplicado</th><th>Atual bruto</th><th>Rent. acum.</th><th>IR</th><th></th></tr></thead>
+        <tbody id="tbody"></tbody></table></div>
+      <div id="cEmpty" class="c-empty">Nenhum investimento cadastrado ainda.</div>
+      <div class="c-actions"><button class="c-btn sec sm" id="btnExport">Salvar backup (.json)</button><button class="c-btn sec sm" id="btnImport">Abrir backup</button>
+        <input type="file" id="fileImp" accept=".json" hidden></div>
+    </div>
+  </section>
+
+  <section class="c-sec" id="cmpCard" hidden>
+    <div class="cls-h"><div class="num">4</div><div class="nm">Simular troca</div></div>
+    <div class="c-body">
+      <div class="c-two">
+        <div class="c-box"><h3>Posição atual <span class="c-pill" id="curTag"></span></h3><div class="c-detail" id="curDetail"></div></div>
+        <div class="c-box"><h3>Proposta de troca</h3>
+          <div class="c-grid">
+            <label class="c-f">Ativo novo<input id="nAtivo" placeholder="Ex.: NTN-B 2035"></label>
+            <label class="c-f">Indexador<select id="nTipo">
+              <option value="IPCA_MAIS">IPCA + taxa</option><option value="IPCA">IPCA (100%)</option>
+              <option value="CDI_PCT">% do CDI</option><option value="CDI_MAIS">CDI + taxa</option><option value="PRE">Prefixado</option></select></label>
+            <label class="c-f"><span id="nTaxaLbl">Taxa (% a.a.)</span><input id="nTaxa" inputmode="decimal" placeholder="8,00"></label>
+            <label class="c-f">Vencimento<input id="nVenc" type="date"></label>
+            <label class="c-f c-chk"><input id="nIsento" type="checkbox"> Isento de IR</label>
+          </div></div>
+      </div>
+      <div class="c-grid" style="margin-top:14px">
+        <label class="c-f">Valor de resgate hoje (R$)<input id="nResgate" inputmode="decimal"></label>
+        <label class="c-f">Comparar até<input id="nHoriz" type="date"></label>
+      </div>
+      <p class="c-note">Valor de resgate: use o valor de mercado (marcação a mercado / preço de venda na mesa) se for diferente do valor atual bruto.</p>
+      <div class="c-actions"><button class="c-btn" id="btnCalc">Comparar</button></div>
+    </div>
+  </section>
+
+  <section class="c-sec" id="resCard" hidden>
+    <div class="cls-h"><div class="num">5</div><div class="nm">Resultado</div></div>
+    <div class="c-body">
+      <div id="verdict" class="c-verdict skew"></div>
+      <div class="c-kpis" id="kpis"></div>
+      <div class="c-chart"><canvas id="chart"></canvas></div>
+      <p class="c-note">Valores líquidos de IR caso o cliente resgatasse em cada data. Projeção com taxas constantes pelas premissas acima; se a data de comparação passar do vencimento de algum ativo, assume-se reinvestimento à mesma taxa. Não considera come-cotas, IOF, custos nem variação futura de marcação a mercado. Simulação, não garantia de rentabilidade.</p>
+    </div>
+  </section>
+</div>
+
+
+<script>
+const CLASSES = [
+  {id:'pos',  nome:'Pós-fixado',      grupo:'rf',  ph:'CDB Banco X',        taxa:'102% CDI'},
+  {id:'inf',  nome:'Inflação',        grupo:'rf',  ph:'Tesouro IPCA+ 2035', taxa:'IPCA + 6,8%'},
+  {id:'pre',  nome:'Prefixado',       grupo:'rf',  ph:'LCA Banco Y',        taxa:'13,5% a.a.'},
+  {id:'mm',   nome:'Multimercados',   grupo:'alt', ph:'Fundo Macro Z',      taxa:'Benchmark CDI'},
+  {id:'rvbr', nome:'RV Brasil',       grupo:'rv',  ph:'Fundo de Ações / Ação', taxa:'Ibovespa'},
+  {id:'fl',   nome:'Fundos Listados', grupo:'rv',  ph:'FII / Fiagro / FI-Infra', taxa:'DY 11% a.a.'},
+  {id:'alt',  nome:'Alternativos',    grupo:'alt', ph:'COE / Private Equity', taxa:'—'},
+  {id:'rfg',  nome:'RF Global',       grupo:'int', ph:'Bond / Treasury',    taxa:'5,2% a.a. USD'},
+  {id:'rvg',  nome:'RV Global',       grupo:'int', ph:'ETF S&P 500 / BDR',  taxa:'S&P 500'},
+];
+const COLORS = {pos:'#F5C400',inf:'#FFFFFF',pre:'#E07B00',mm:'#9E9E9E',rvbr:'#FFE38A',fl:'#B8860B',alt:'#5E5E5E',rfg:'#4FA3D1',rvg:'#7CC47C'};
+const KEY = 'proposta_carteira_v1';
+let mode = 'edit';
+
+function blank(){
+  const c = {}; CLASSES.forEach(k => c[k.id] = {meta:'', ativos:[]});
+  return {cliente:{nome:'', perfil:'Moderado', data:new Date().toISOString().slice(0,10), assessor:'', objetivo:'', total:''}, comentario:'', classes:c};
+}
+function example(){
+  const s = blank();
+  s.cliente = {nome:'João Silva', perfil:'Moderado', data:new Date().toISOString().slice(0,10), assessor:'Victor Lobão', objetivo:'Aposentadoria em 15 anos', total:'1.000.000'};
+  const A = (nome,emissor,taxa,venc,valor) => ({nome,emissor,taxa,venc,valor});
+  s.classes.pos = {meta:'25', ativos:[A('CDB Liquidez Diária','Banco A','100% CDI','D+0','150.000'),A('LCI','Banco B','94% CDI','2028','100.000')]};
+  s.classes.inf = {meta:'20', ativos:[A('Tesouro IPCA+ 2035','Tesouro Nacional','IPCA + 6,8%','15/05/2035','120.000'),A('Debênture Incentivada','Empresa C','IPCA + 7,2%','2031','80.000')]};
+  s.classes.pre = {meta:'10', ativos:[A('CDB Prefixado','Banco D','13,4% a.a.','2029','100.000')]};
+  s.classes.mm  = {meta:'10', ativos:[A('Fundo Multimercado Macro','Gestora E','CDI + 3% (alvo)','D+30','100.000')]};
+  s.classes.rvbr= {meta:'10', ativos:[A('Fundo de Ações Long Only','Gestora F','Ibovespa','D+30','100.000')]};
+  s.classes.fl  = {meta:'5',  ativos:[A('FII Logística','Gestora G','DY ~10% a.a.','Bolsa','50.000')]};
+  s.classes.alt = {meta:'5',  ativos:[A('COE Capital Protegido','Banco H','S&P 500 c/ proteção','2028','50.000')]};
+  s.classes.rfg = {meta:'5',  ativos:[A('Treasury 10Y','Tesouro EUA','4,3% a.a. USD','2035','50.000')]};
+  s.classes.rvg = {meta:'10', ativos:[A('ETF S&P 500','Gestora I','S&P 500','D+2','100.000')]};
+  s.comentario = 'Carteira construída para o perfil moderado, com base em renda fixa para liquidez e proteção contra a inflação, e exposição gradual a renda variável e ao mercado internacional.';
+  return s;
+}
+function load(){ try{ const r = localStorage.getItem(KEY); return r ? JSON.parse(r) : null }catch(e){ return null } }
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)) }catch(e){} }
+let S = load() || example();
+if(S.cliente.total === undefined) S.cliente.total = '';
+CLASSES.forEach(k => { if(!S.classes[k.id]) S.classes[k.id] = {meta:'', ativos:[]} });
+
+/* ---------- helpers ---------- */
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function num(v){
+  if(typeof v === 'number') return v;
+  let s = String(v || '').replace(/[^\d,.-]/g,'');
+  if(!s) return 0;
+  if(s.includes(',')) s = s.replace(/\./g,'').replace(',','.');
+  else if(/^\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g,'');
+  const n = parseFloat(s); return isNaN(n) ? 0 : n;
+}
+const brl = n => n.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+function short(n){
+  if(n >= 1e6) return 'R$ ' + (n/1e6).toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:2}) + 'M';
+  if(n >= 1e3) return 'R$ ' + Math.round(n/1e3).toLocaleString('pt-BR') + 'K';
+  return brl(n);
+}
+const pct = (x,d=1) => (isFinite(x) ? x*100 : 0).toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d}) + '%';
+function dataBR(iso){ if(!iso) return ''; const [y,m,d] = iso.split('-'); return d && m && y ? `${d}/${m}/${y}` : iso; }
+function mesAno(iso){
+  const M = ['JANEIRO','FEVEREIRO','MARÇO','ABRIL','MAIO','JUNHO','JULHO','AGOSTO','SETEMBRO','OUTUBRO','NOVEMBRO','DEZEMBRO'];
+  const [y,m] = (iso||'').split('-'); return m ? `${M[+m-1]} ${y}` : '';
+}
+function calc(){
+  const t = {}; let total = 0, n = 0;
+  CLASSES.forEach(k => { const s = S.classes[k.id].ativos.reduce((a,b) => a + num(b.valor), 0); t[k.id] = s; total += s; n += S.classes[k.id].ativos.filter(a => a.nome || num(a.valor)).length; });
+  const g = {rf:0, rv:0, alt:0, int:0};
+  CLASSES.forEach(k => g[k.grupo] += t[k.id]);
+  const soma = total, inf = num(S.cliente.total);
+  total = inf > 0 ? inf : soma;
+  return {t, total, soma, inf, gap: total - soma, n, g, used: CLASSES.filter(k => t[k.id] > 0).length};
+}
+
+/* ---------- render blocks ---------- */
+function headHTML(){
+  const c = S.cliente;
+  return `<div class="eyebrow">Proposta de carteira${c.objetivo ? ' · ' + esc(c.objetivo) : ''}</div>
+  <div class="title">Carteira <span class="y">${esc((c.nome || 'Cliente').split(' ')[0])}</span></div>
+  <div class="tags"><span class="tag y">${esc(c.perfil || 'Perfil')}</span><span class="tag o">${esc(mesAno(c.data))}${c.nome ? ' · ' + esc(c.nome) : ''}</span></div>`;
+}
+function heroHTML(r){
+  return `<div class="hero skew">
+    <div class="hero-row">
+      <div><div class="lbl">Patrimônio da carteira</div><div class="big">${short(r.total)}</div></div>
+      <div style="text-align:right"><div class="lbl y" style="margin-bottom:10px">Composição</div>
+        <div class="hbadge"><b>${r.n}</b><span>${r.n === 1 ? 'ATIVO' : 'ATIVOS'} · ${r.used} ${r.used === 1 ? 'CLASSE' : 'CLASSES'}</span></div></div>
+    </div>
+    <div class="hsub"><span>${brl(r.total)}${r.inf ? '' : ' <em style="color:var(--mut);font-style:normal">(soma dos ativos)</em>'}</span><span>${S.cliente.assessor ? 'ASSESSOR: ' + esc(S.cliente.assessor.toUpperCase()) : ''}</span></div>
+  </div>
+  ${gapHTML(r)}
+  <div class="stats">
+    ${stat('Renda fixa', r.g.rf, r.total, 'Pós · Inflação · Pré', true)}
+    ${stat('Renda variável', r.g.rv, r.total, 'Ações · Fundos listados', false)}
+    ${stat('Multimercado & Alt.', r.g.alt, r.total, 'Multimercados · Alternativos', false)}
+    ${stat('Internacional', r.g.int, r.total, 'RF Global · RV Global', true)}
+  </div>`;
+}
+function gapHTML(r){
+  if(!r.inf || Math.abs(r.gap) < 0.005) return r.inf ? `<div class="gap ok">✓ 100% do valor alocado</div>` : '';
+  if(r.gap > 0) return `<div class="gap">Não alocado: <b>${brl(r.gap)}</b> (${pct(r.gap/r.total)}) · Alocado: ${brl(r.soma)} (${pct(r.soma/r.total)})</div>`;
+  return `<div class="gap bad">Atenção: os ativos somam ${brl(r.soma)}, ${brl(-r.gap)} acima do valor total informado (${pct(r.soma/r.total)})</div>`;
+}
+function stat(label, v, total, sub, hl){
+  return `<div class="stat skew ${hl ? 'hl' : ''}"><div class="lbl ${hl ? 'y' : ''}">${label}</div>
+    <div class="v ${hl ? 'y' : ''}">${pct(total ? v/total : 0)}</div><div class="s">${short(v)} · ${sub}</div></div>`;
+}
+function allocHTML(r){
+  if(!r.total) return `<div class="alloc skew"><div class="empty" style="grid-column:1/-1">Adicione ativos com valor para ver a alocação.</div></div>`;
+  const R = 80, C = 2*Math.PI*R; let off = 0, arcs = '';
+  CLASSES.forEach(k => { const v = r.t[k.id]; if(!v) return; const len = v/r.total*C;
+    arcs += `<circle r="${R}" cx="110" cy="110" fill="none" stroke="${COLORS[k.id]}" stroke-width="34" stroke-dasharray="${Math.max(len-1.5,0.5)} ${C}" stroke-dashoffset="${-off}"/>`; off += len; });
+  const gapRow = r.gap > 0.005 ? `<div class="lr"><span class="dot" style="background:#333;outline:1px dashed #777"></span><span class="n" style="color:var(--mut)">Não alocado</span><span class="p" style="color:var(--mut)">${pct(r.gap/r.total)}</span>
+      <div class="bar"><i style="width:${r.gap/r.total*100}%;background:#555"></i></div><div class="sub"><span>${short(r.gap)}</span><span></span></div></div>` : '';
+  const rows = CLASSES.filter(k => r.t[k.id] > 0 || num(S.classes[k.id].meta) > 0).map(k => {
+    const p = r.t[k.id]/r.total, meta = num(S.classes[k.id].meta)/100;
+    return `<div class="lr"><span class="dot" style="background:${COLORS[k.id]}"></span><span class="n">${k.nome}</span><span class="p">${pct(p)}</span>
+      <div class="bar"><i style="width:${Math.min(p*100,100)}%;background:${COLORS[k.id]}"></i>${meta ? `<span class="mk" style="left:${Math.min(meta*100,100)}%"></span>` : ''}</div>
+      <div class="sub"><span>${short(r.t[k.id])}</span><span>${meta ? 'Alvo ' + pct(meta) : ''}</span></div></div>`;
+  }).join('');
+  return `<div class="alloc skew"><div class="donut"><svg viewBox="0 0 220 220"><circle r="${R}" cx="110" cy="110" fill="none" stroke="#222" stroke-width="34"/>${arcs}</svg>
+    <div class="c"><b>${short(r.total)}</b><span>TOTAL</span></div></div><div class="leg">${rows}${gapRow}</div></div>`;
+}
+function clsHead(k, i, r){
+  return `<div class="cls-h"><div class="num">${i+1}</div><div class="nm"><i style="background:${COLORS[k.id]}"></i>${k.nome}</div>
+    <div class="tt" id="tt-${k.id}">${short(r.t[k.id])}<small>${pct(r.total ? r.t[k.id]/r.total : 0)} DA CARTEIRA</small></div></div>`;
+}
+function classView(k, i, r){
+  const at = S.classes[k.id].ativos.filter(a => a.nome || num(a.valor));
+  const rows = at.map(a => `<div class="row">
+    <div class="a">${esc(a.nome || '—')}${a.emissor ? `<small>${esc(a.emissor)}</small>` : ''}</div>
+    <div><span class="k">Taxa / Índice</span>${esc(a.taxa || '—')}</div>
+    <div><span class="k">Venc. / Liquidez</span>${esc(a.venc || '—')}</div>
+    <div class="r"><span class="k">Valor</span><span class="val">${brl(num(a.valor))}</span></div>
+    <div class="r"><span class="k">% Carteira</span><span class="pc">${pct(r.total ? num(a.valor)/r.total : 0)}</span></div></div>`).join('');
+  return `<section class="cls">${clsHead(k,i,r)}<div class="rows">
+    <div class="row hd"><div>Ativo</div><div>Taxa / Índice</div><div>Venc. / Liquidez</div><div class="r">Valor</div><div class="r">% Cart.</div></div>${rows}</div></section>`;
+}
+function classEdit(k, i, r){
+  const c = S.classes[k.id];
+  const rows = c.ativos.map((a, j) => `<div class="erow">
+    <input class="full" data-c="${k.id}" data-i="${j}" data-k="nome" value="${esc(a.nome)}" placeholder="${esc(k.ph)}">
+    <input data-c="${k.id}" data-i="${j}" data-k="emissor" value="${esc(a.emissor)}" placeholder="Emissor / Gestor">
+    <input data-c="${k.id}" data-i="${j}" data-k="taxa" value="${esc(a.taxa)}" placeholder="${esc(k.taxa)}">
+    <input data-c="${k.id}" data-i="${j}" data-k="venc" value="${esc(a.venc)}" placeholder="Vencimento">
+    <input data-c="${k.id}" data-i="${j}" data-k="valor" value="${esc(a.valor)}" placeholder="R$ 0,00" inputmode="decimal">
+    <button class="del" data-act="del" data-c="${k.id}" data-i="${j}" title="Remover">×</button></div>`).join('');
+  return `<section class="cls">${clsHead(k,i,r)}<div class="rows">
+    ${c.ativos.length ? `<div class="erow hd"><div>Ativo</div><div>Emissor / Gestor</div><div>Taxa / Índice</div><div>Venc. / Liquidez</div><div>Valor (R$)</div><div></div></div>` : ''}
+    ${rows}
+    <div class="efoot"><button class="add" data-act="add" data-c="${k.id}">+ Adicionar ativo</button>
+      <label class="meta">Alocação alvo <input data-meta="${k.id}" value="${esc(c.meta)}" placeholder="%" inputmode="decimal"> %</label></div></div></section>`;
+}
+function clientPanel(){
+  const c = S.cliente, perfis = ['Conservador','Moderado','Sofisticado','Arrojado','Agressivo'];
+  return `<div class="panel no-print"><h4>Dados do cliente</h4><div class="fgrid">
+    <div class="fld"><label>Nome do cliente</label><input data-f="nome" value="${esc(c.nome)}" placeholder="Nome completo"></div>
+    <div class="fld"><label>Perfil (suitability)</label><select data-f="perfil">${perfis.map(p => `<option ${p === c.perfil ? 'selected' : ''}>${p}</option>`).join('')}</select></div>
+    <div class="fld"><label>Data</label><input type="date" data-f="data" value="${esc(c.data)}"></div>
+    <div class="fld"><label>Assessor</label><input data-f="assessor" value="${esc(c.assessor)}" placeholder="Seu nome"></div>
+    <div class="fld"><label>Valor total da carteira (R$)</label><input data-f="total" value="${esc(c.total)}" placeholder="Ex: 1.000.000" inputmode="decimal" style="border-color:var(--y)"></div>
+    <div class="fld" style="grid-column:span 2"><label>Objetivo</label><input data-f="objetivo" value="${esc(c.objetivo)}" placeholder="Ex: Aposentadoria, reserva, sucessão…"></div>
+  </div></div>`;
+}
+
+function render(){
+  const r = calc();
+  document.querySelectorAll('[data-act=mode]').forEach(b => b.classList.toggle('on', b.dataset.m === mode));
+  const list = CLASSES.map((k,i) => ({k,i})).filter(({k}) => mode === 'edit' || r.t[k.id] > 0 || S.classes[k.id].ativos.some(a => a.nome));
+  document.getElementById('app').innerHTML = `
+    ${mode === 'edit' ? clientPanel() : ''}
+    <div class="head" id="b-head">${headHTML()}</div>
+    <div id="b-hero">${heroHTML(r)}</div>
+    <div class="divider"><span>Alocação por classe</span></div>
+    <div id="b-alloc">${allocHTML(r)}</div>
+    <div class="divider"><span>${mode === 'edit' ? 'Ativos da carteira' : 'Detalhamento dos ativos'}</span></div>
+    ${list.map(({k,i}) => mode === 'edit' ? classEdit(k,i,r) : classView(k,i,r)).join('')}
+    ${mode === 'edit'
+      ? `<div class="panel no-print" style="margin-top:22px"><h4>Comentário do assessor</h4><textarea data-f="comentario" placeholder="Racional da carteira, próximos passos…">${esc(S.comentario)}</textarea></div>`
+      : (S.comentario ? `<div class="note"><div class="lbl y">Comentário do assessor</div><p>${esc(S.comentario)}</p></div>` : '')}
+    <div class="foot"><span>Proposta de alocação${S.cliente.assessor ? ' · ' + esc(S.cliente.assessor) : ''}</span><span>Atualizado em ${esc(dataBR(S.cliente.data))}</span></div>
+    <div class="disc">Material de caráter exclusivamente informativo, não constituindo oferta ou recomendação individual de investimento. Rentabilidade passada não é garantia de rentabilidade futura. Investimentos não são garantidos pelo FGC, exceto quando indicado. Leia os documentos dos produtos antes de investir.</div>`;
+}
+function refresh(){
+  const r = calc();
+  document.getElementById('b-head').innerHTML = headHTML();
+  document.getElementById('b-hero').innerHTML = heroHTML(r);
+  document.getElementById('b-alloc').innerHTML = allocHTML(r);
+  CLASSES.forEach(k => { const el = document.getElementById('tt-' + k.id);
+    if(el) el.innerHTML = `${short(r.t[k.id])}<small>${pct(r.total ? r.t[k.id]/r.total : 0)} DA CARTEIRA</small>`; });
+}
+
+/* ---------- events ---------- */
+const app = document.getElementById('app');
+app.addEventListener('input', e => {
+  const t = e.target, d = t.dataset;
+  if(d.f === 'comentario') S.comentario = t.value;
+  else if(d.f) S.cliente[d.f] = t.value;
+  else if(d.meta) S.classes[d.meta].meta = t.value;
+  else if(d.c && d.k) S.classes[d.c].ativos[+d.i][d.k] = t.value;
+  else return;
+  save(); refresh();
+});
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if(!b) return;
+  const a = b.dataset.act;
+  if(a === 'mode'){ mode = b.dataset.m; render(); window.scrollTo({top:0}); }
+  else if(a === 'add'){
+    S.classes[b.dataset.c].ativos.push({nome:'',emissor:'',taxa:'',venc:'',valor:''}); save(); render();
+    const ins = document.querySelectorAll(`input[data-c="${b.dataset.c}"][data-k="nome"]`); ins[ins.length-1]?.focus();
+  }
+  else if(a === 'del'){ S.classes[b.dataset.c].ativos.splice(+b.dataset.i, 1); save(); render(); }
+  else if(a === 'print'){ const prev = mode; mode = 'view'; render(); setTimeout(() => { window.print(); mode = prev; render(); }, 150); }
+  else if(a === 'export'){
+    const blob = new Blob([JSON.stringify(S, null, 2)], {type:'application/json'});
+    const l = document.createElement('a'); l.href = URL.createObjectURL(blob);
+    l.download = 'carteira-' + (S.cliente.nome || 'cliente').toLowerCase().replace(/\s+/g,'-') + '.json'; l.click();
+  }
+  else if(a === 'import') document.getElementById('file').click();
+  else if(a === 'example'){ if(confirm('Substituir os dados atuais pelo exemplo?')){ S = example(); save(); render(); } }
+  else if(a === 'clear'){ if(confirm('Apagar todos os dados da carteira?')){ S = blank(); save(); mode = 'edit'; render(); } }
+});
+document.getElementById('file').addEventListener('change', e => {
+  const f = e.target.files[0]; if(!f) return;
+  const rd = new FileReader();
+  rd.onload = () => { try{ const d = JSON.parse(rd.result); const b = blank();
+      S = {...b, ...d, cliente:{...b.cliente, ...(d.cliente||{})}, classes:{...b.classes, ...(d.classes||{})}}; save(); render();
+    }catch(err){ alert('Arquivo inválido.'); } };
+  rd.readAsText(f); e.target.value = '';
+});
+render();
+</script>
+<script>
+/* ================= COMPARADOR DE ATIVOS ================= */
+(function(){
+const KEY='comparador_investimentos_v1';
+const TIPOS={IPCA_MAIS:'IPCA +',IPCA:'IPCA',CDI_PCT:'% CDI',CDI_MAIS:'CDI +',PRE:'Pré'};
+let data=[],editId=null,selId=null,chart=null;
+const $=id=>document.getElementById(id);
+const parseRate=s=>{s=String(s||'').trim().replace('%','').replace(',','.');const n=parseFloat(s);return isNaN(n)?null:n};
+const parseMoney=s=>{s=String(s||'').trim().replace(/R\$|\s/g,'');if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');else if(/^\d{1,3}(\.\d{3})+$/.test(s))s=s.replace(/\./g,'');const n=parseFloat(s);return isNaN(n)?null:n};
+const brl=v=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const pct=(v,d=2)=>(v*100).toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d})+'%';
+const fmtD=s=>{if(!s)return'—';const[y,m,d]=s.split('-');return`${d}/${m}/${y}`};
+const toD=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const days=(a,b)=>Math.round((b-a)/864e5);
+const today=()=>{const d=new Date();d.setHours(0,0,0,0);return d};
+const addM=(d,m)=>{const r=new Date(d.getFullYear(),d.getMonth()+m,1);const last=new Date(r.getFullYear(),r.getMonth()+1,0).getDate();r.setDate(Math.min(d.getDate(),last));return r};
+const irAliq=dd=>dd<=180?.225:dd<=360?.20:dd<=720?.175:.15;
+const descTaxa=(t,x)=>t==='IPCA'?'IPCA':t==='CDI_PCT'?`${x.toLocaleString('pt-BR')}% do CDI`:t==='PRE'?`Pré ${x.toLocaleString('pt-BR')}% a.a.`:`${TIPOS[t]} ${x.toLocaleString('pt-BR')}%`;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function premissas(){return{cdi:(parseRate($('pCdi').value)||0)/100,ipca:(parseRate($('pIpca').value)||0)/100}}
+function taxaAnual(tipo,taxa,P){const t=(taxa||0)/100;
+  switch(tipo){case'PRE':return t;case'CDI_PCT':return P.cdi*t;case'CDI_MAIS':return(1+P.cdi)*(1+t)-1;case'IPCA_MAIS':return(1+P.ipca)*(1+t)-1;case'IPCA':return P.ipca}return 0}
+
+function load(){try{data=JSON.parse(localStorage.getItem(KEY)||'[]');const p=JSON.parse(localStorage.getItem(KEY+'_prem')||'null');if(p){$('pCdi').value=p.cdi;$('pIpca').value=p.ipca}}catch(e){data=[]}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){}}
+['pCdi','pIpca'].forEach(i=>$(i).addEventListener('input',()=>{try{localStorage.setItem(KEY+'_prem',JSON.stringify({cdi:$('pCdi').value,ipca:$('pIpca').value}))}catch(e){}}));
+
+function syncTaxaLbl(sel,lbl,inp){const t=$(sel).value;$(inp).disabled=t==='IPCA';
+  $(lbl).textContent=t==='CDI_PCT'?'Taxa (% do CDI)':t==='IPCA'?'Taxa (não se aplica)':'Taxa (% a.a.)'}
+$('fTipo').onchange=()=>syncTaxaLbl('fTipo','fTaxaLbl','fTaxa');
+$('nTipo').onchange=()=>syncTaxaLbl('nTipo','nTaxaLbl','nTaxa');
+
+function clearForm(){['fAtivo','fTaxa','fEntrada','fVenc','fAplic','fAtual'].forEach(i=>$(i).value='');$('fIsento').checked=false;editId=null;$('btnAdd').textContent='Adicionar';$('btnCancel').hidden=true}
+
+$('btnAdd').onclick=()=>{
+  const it={id:editId||Date.now().toString(36)+Math.random().toString(36).slice(2,6),
+    cliente:$('fCli').value.trim(),ativo:$('fAtivo').value.trim(),tipo:$('fTipo').value,
+    taxa:$('fTipo').value==='IPCA'?0:parseRate($('fTaxa').value),entrada:$('fEntrada').value,venc:$('fVenc').value,
+    aplicado:parseMoney($('fAplic').value),atual:parseMoney($('fAtual').value),isento:$('fIsento').checked};
+  const falta=[];if(!it.cliente)falta.push('cliente');if(it.taxa===null)falta.push('taxa');if(!it.entrada)falta.push('data de entrada');
+  if(!it.venc)falta.push('vencimento');if(!it.aplicado)falta.push('valor aplicado');if(!it.atual)falta.push('valor atual');
+  if(falta.length){alert('Preencha: '+falta.join(', '));return}
+  if(editId){data=data.map(d=>d.id===editId?it:d)}else data.push(it);
+  save();clearForm();render();if(selId===it.id)window.cmpSel(it.id);
+};
+$('btnCancel').onclick=clearForm;
+
+function render(){
+  const clientes=[...new Set(data.map(d=>d.cliente))].sort();const f=$('fFiltro');const cur=f.value;
+  f.innerHTML='<option value="">Todos</option>'+clientes.map(c=>`<option ${c===cur?'selected':''}>${esc(c)}</option>`).join('');
+  const rows=data.filter(d=>!f.value||d.cliente===f.value);
+  $('cEmpty').hidden=rows.length>0;
+  $('tbody').innerHTML=rows.map(d=>{const r=d.atual/d.aplicado-1;
+    return`<tr class="${d.id===selId?'sel':''}"><td><b>${esc(d.cliente)}</b></td><td>${esc(d.ativo||'—')}</td><td>${descTaxa(d.tipo,d.taxa)}</td><td>${fmtD(d.entrada)}</td><td>${fmtD(d.venc)}</td>
+    <td>${brl(d.aplicado)}</td><td>${brl(d.atual)}</td><td class="${r>=0?'pos':'neg'}"><b>${pct(r)}</b></td><td>${d.isento?'Isento':'Tributado'}</td>
+    <td><button class="c-btn sm" onclick="cmpSel('${d.id}')">Comparar</button> <button class="c-btn sec sm" onclick="cmpEdit('${d.id}')">Editar</button> <button class="c-btn del sm" onclick="cmpDel('${d.id}')">✕</button></td></tr>`}).join('');
+}
+$('fFiltro').onchange=render;
+
+window.cmpEdit=id=>{const d=data.find(x=>x.id===id);editId=id;
+  $('fCli').value=d.cliente;$('fAtivo').value=d.ativo;$('fTipo').value=d.tipo;$('fTaxa').value=String(d.taxa).replace('.',',');
+  $('fEntrada').value=d.entrada;$('fVenc').value=d.venc;$('fAplic').value=d.aplicado.toLocaleString('pt-BR',{minimumFractionDigits:2});
+  $('fAtual').value=d.atual.toLocaleString('pt-BR',{minimumFractionDigits:2});$('fIsento').checked=d.isento;syncTaxaLbl('fTipo','fTaxaLbl','fTaxa');
+  $('btnAdd').textContent='Salvar alterações';$('btnCancel').hidden=false;window.scrollTo({top:$('fCli').getBoundingClientRect().top+scrollY-120,behavior:'smooth'})};
+window.cmpDel=id=>{if(!confirm('Excluir este investimento?'))return;data=data.filter(d=>d.id!==id);save();if(selId===id){selId=null;$('cmpCard').hidden=true;$('resCard').hidden=true}render()};
+
+window.cmpSel=id=>{selId=id;const d=data.find(x=>x.id===id);render();
+  $('cmpCard').hidden=false;$('resCard').hidden=true;
+  $('curTag').textContent=descTaxa(d.tipo,d.taxa);
+  const dd=days(toD(d.entrada),today());
+  $('curDetail').innerHTML=`<div><span>Cliente</span><b>${esc(d.cliente)}</b></div><div><span>Ativo</span><b>${esc(d.ativo||'—')}</b></div>
+  <div><span>Entrada → Vencimento</span><b>${fmtD(d.entrada)} → ${fmtD(d.venc)}</b></div><div><span>Aplicado</span><b>${brl(d.aplicado)}</b></div>
+  <div><span>Atual bruto</span><b>${brl(d.atual)}</b></div><div><span>Rentabilidade acumulada</span><b>${pct(d.atual/d.aplicado-1)}</b></div>
+  <div><span>Dias aplicados / alíquota IR hoje</span><b>${dd} dias / ${d.isento?'isento':pct(irAliq(dd),1)}</b></div>`;
+  $('nResgate').value=d.atual.toLocaleString('pt-BR',{minimumFractionDigits:2});
+  $('nHoriz').value=d.venc;if(!$('nVenc').value)$('nVenc').value=d.venc;
+  $('cmpCard').scrollIntoView({behavior:'smooth'})};
+
+function simular(d,nova,P){
+  const hoje=today(),hz=toD(nova.horiz);let N=0;while(addM(hoje,N+1)<=hz)N++;
+  const datas=[];for(let m=0;m<=N;m++)datas.push(addM(hoje,m));if(days(datas[N],hz)>0){datas.push(hz)}
+  const aA=taxaAnual(d.tipo,d.taxa,P),aN=taxaAnual(nova.tipo,nova.taxa,P);
+  const ent=toD(d.entrada);
+  const irHoje=d.isento?0:Math.max(0,nova.resgate-d.aplicado)*irAliq(days(ent,hoje));
+  const reinv=nova.resgate-irHoje;
+  const atual=[],troca=[];
+  datas.forEach(dt=>{const anos=days(hoje,dt)/365;
+    const V=d.atual*Math.pow(1+aA,anos);const gA=V-d.aplicado;
+    atual.push(V-(d.isento?0:Math.max(0,gA)*irAliq(days(ent,dt))));
+    const W=reinv*Math.pow(1+aN,anos);const gN=W-reinv;
+    troca.push(W-(nova.isento?0:Math.max(0,gN)*irAliq(Math.max(1,days(hoje,dt)))));
+  });
+  return{datas,atual,troca,aA,aN,irHoje,reinv};
+}
+
+$('btnCalc').onclick=()=>{
+  const d=data.find(x=>x.id===selId);if(!d)return;const P=premissas();
+  const nova={ativo:$('nAtivo').value.trim()||'Novo ativo',tipo:$('nTipo').value,taxa:$('nTipo').value==='IPCA'?0:parseRate($('nTaxa').value),
+    venc:$('nVenc').value,isento:$('nIsento').checked,resgate:parseMoney($('nResgate').value),horiz:$('nHoriz').value};
+  if(nova.taxa===null||!nova.resgate||!nova.horiz){alert('Preencha taxa do novo ativo, valor de resgate e data de comparação.');return}
+  if(toD(nova.horiz)<=today()){alert('A data de comparação precisa ser futura.');return}
+  const s=simular(d,nova,P);const L=s.datas.length-1;
+  const fA=s.atual[L],fT=s.troca[L],dif=fT-fA;
+  let be=null;for(let i=1;i<=L;i++){if(s.troca[i]>=s.atual[i]){be=s.datas[i];break}}
+  let lo=-50,hi=200;const f=x=>{const r=simular(d,{...nova,taxa:x},P);return r.troca[r.troca.length-1]-fA};
+  let eq=null;if(nova.tipo!=='IPCA'&&f(lo)<0&&f(hi)>0){for(let k=0;k<60;k++){const mid=(lo+hi)/2;if(f(mid)>0)hi=mid;else lo=mid}eq=(lo+hi)/2}
+  const mesAno=x=>x.toLocaleDateString('pt-BR',{month:'short',year:'numeric'});
+
+  $('resCard').hidden=false;
+  const v=$('verdict');v.className='c-verdict skew '+(dif>=0?'good':'bad');
+  v.textContent=dif>=0?`A troca compensa: +${brl(dif)} líquidos até ${fmtD(nova.horiz)}${be?` · empata em ${mesAno(be)}`:''}`
+    :`A troca não compensa até ${fmtD(nova.horiz)}: ${brl(dif)} líquidos`;
+  const k=(l,val,sub,hl,cls='')=>`<div class="c-kpi skew ${hl?'hl':''}"><div class="lbl ${hl?'y':''}">${l}</div><div class="v ${cls}">${val}</div><div class="s">${sub}</div></div>`;
+  $('kpis').innerHTML=
+    k('Manter '+descTaxa(d.tipo,d.taxa),brl(fA),`líquido em ${fmtD(nova.horiz)} · ${pct(s.aA)} a.a. bruto`,false)+
+    k('Trocar p/ '+descTaxa(nova.tipo,nova.taxa),brl(fT),`líquido em ${fmtD(nova.horiz)} · ${pct(s.aN)} a.a. bruto`,true)+
+    k('Diferença',(dif>=0?'+':'')+brl(dif),`${pct(dif/fA)} sobre manter`,true,dif>=0?'pos':'neg')+
+    k('IR pago na troca (hoje)',brl(s.irHoje),`reinveste ${brl(s.reinv)}`,false)+
+    k('Ponto de equilíbrio',be?mesAno(be):'—',be?'a partir daí a troca fica à frente':'não empata no período',false)+
+    k('Taxa mínima p/ empatar',eq===null?'—':descTaxa(nova.tipo,Math.round(eq*100)/100),`no novo ativo, até ${fmtD(nova.horiz)}`,false);
+
+  const labels=s.datas.map(x=>x.toLocaleDateString('pt-BR',{month:'short',year:'2-digit'}));
+  if(typeof Chart==='undefined'){$('chart').parentElement.innerHTML='<div class="c-empty">Gráfico indisponível sem internet.</div>';return}
+  Chart.defaults.font.family='Inter, system-ui, sans-serif';
+  if(chart)chart.destroy();
+  chart=new Chart($('chart'),{type:'line',data:{labels,datasets:[
+    {label:'Manter '+descTaxa(d.tipo,d.taxa),data:s.atual,borderColor:'#8a8a8a',backgroundColor:'#8a8a8a',borderWidth:2,borderDash:[6,4],pointRadius:0,tension:.15},
+    {label:'Trocar p/ '+descTaxa(nova.tipo,nova.taxa),data:s.troca,borderColor:'#F5C400',backgroundColor:'rgba(245,196,0,.08)',fill:true,borderWidth:3,pointRadius:0,tension:.15}]},
+    options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},
+      plugins:{legend:{labels:{color:'#f5f5f5',font:{weight:'700'}}},tooltip:{backgroundColor:'#111',borderColor:'#F5C400',borderWidth:1,callbacks:{label:c=>`${c.dataset.label}: ${brl(c.parsed.y)}`,
+        afterBody:it=>{const i=it[0].dataIndex;const df=s.troca[i]-s.atual[i];return`Diferença: ${df>=0?'+':''}${brl(df)}`}}}},
+      scales:{x:{ticks:{color:'#9b9b9b',maxTicksLimit:10},grid:{color:'#222'}},y:{ticks:{color:'#9b9b9b',callback:v=>'R$ '+(v/1000).toLocaleString('pt-BR',{maximumFractionDigits:0})+' mil'},grid:{color:'#222'}}}}});
+  $('resCard').scrollIntoView({behavior:'smooth'});
+};
+
+$('btnExport').onclick=()=>{const b=new Blob([JSON.stringify({premissas:{cdi:$('pCdi').value,ipca:$('pIpca').value},data},null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='comparador-clientes-'+iso(today())+'.json';a.click()};
+$('btnImport').onclick=()=>$('fileImp').click();
+$('fileImp').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const j=JSON.parse(r.result);
+  data=Array.isArray(j)?j:(j.data||[]);if(j.premissas){$('pCdi').value=j.premissas.cdi;$('pIpca').value=j.premissas.ipca}save();render();alert('Backup importado.')}catch(err){alert('Arquivo inválido.')}};r.readAsText(f);e.target.value=''};
+
+load();render();
+})();
+
+</script>
+<script>
+/* ================= HUB: rotas, visão geral, comparações ================= */
+(function(){
+const $=id=>document.getElementById(id);
+const num=v=>{let s=String(v||'').replace(/[^\d,.-]/g,'');if(!s)return 0;if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');else if(/^\d{1,3}(\.\d{3})+$/.test(s))s=s.replace(/\./g,'');const n=parseFloat(s);return isNaN(n)?0:n};
+const brl=v=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const pct=(v,d=2)=>(v*100).toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d})+'%';
+const ir=d=>d<=180?.225:d<=360?.20:d<=720?.175:.15;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function anual(tipo,taxa,cdi,ipca){const t=taxa/100;return tipo==='PRE'?t:tipo==='CDI_PCT'?cdi*t:tipo==='CDI_MAIS'?(1+cdi)*(1+t)-1:(1+ipca)*(1+t)-1}
+function liquido(V,a,dias,isento){const b=V*Math.pow(1+a,dias/365),g=b-V;return{bruto:b,ir:isento?0:g*ir(dias),liq:isento?b:V+g*(1-ir(dias))}}
+const desc=(tipo,t)=>{const x=(+t).toLocaleString('pt-BR',{maximumFractionDigits:2});return tipo==='CDI_PCT'?`${x}% do CDI`:tipo==='CDI_MAIS'?`CDI + ${x}%`:tipo==='PRE'?`Pré ${x}%`:`IPCA + ${x}%`};
+
+/* ---------- ferramentas ---------- */
+const TOOLS=[
+ {n:'01',t:'Montar carteira',d:'Do perfil à alocação: as 9 classes, valor total, alvo por classe e modo apresentação com PDF.',g:'Assessoria',r:'carteira'},
+ {n:'02',t:'Simular troca',d:'Cadastre a posição do cliente e veja se trocar compensa, com IR regressivo, ponto de equilíbrio e gráfico.',g:'Assessoria',r:'comparador'},
+ {n:'03',t:'Comparações',d:'Isento × tributado: LCI, LCA, CDB e debêntures lado a lado, líquidos de IR, com taxa equivalente.',g:'Assessoria',r:'comparacoes'},
+ {n:'04',t:'Pipes',d:'Captação, alocação, seguros e consórcio: o quadro de oportunidades com prioridade e próximo passo.',g:'Pipeline'},
+ {n:'05',t:'Clientes',d:'Cadastro de clientes com classificação, carteira consolidada e potencial.',g:'Pipeline'},
+ {n:'06',t:'Agenda',d:'Semana e mês com próximos passos e retomadas dos pipes.',g:'Pipeline'},
+ {n:'07',t:'Metas',d:'Captação do mês, ritmo por dia útil e cenários para fechar a meta.',g:'Pipeline'},
+ {n:'08',t:'Gráficos de mercado',d:'Juros futuros, Ibovespa, S&P 500 e dólar, atualizados automaticamente.',g:'Mercado'},
+ {n:'09',t:'Radar de notícias',d:'As manchetes do dia por tema, para começar a conversa atualizado.',g:'Mercado'},
+];
+$('tools').innerHTML=TOOLS.map(x=>x.r
+ ?`<a class="tool live skew" href="#/${x.r}"><div class="tn"><span>${x.n}</span><span class="badge">ATIVO</span></div><h3>${x.t}</h3><p>${x.d}</p><div class="tf"><span>${x.g}</span><span>→</span></div></a>`
+ :`<div class="tool skew"><div class="tn"><span>${x.n}</span><span class="badge">EM BREVE</span></div><h3>${x.t}</h3><p>${x.d}</p><div class="tf"><span>${x.g}</span><span></span></div></div>`).join('');
+const hoje=new Date();$('homeDate').textContent='Hub do assessor · '+hoje.toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'long'});
+
+/* ---------- mini LCA x CDB ---------- */
+function mini(){
+  const cdi=(num($('qCdi').value)||14.15)/100,d=+$('mPrazo').value,V=100000;
+  const A=liquido(V,anual('CDI_PCT',num($('mLca').value),cdi,0),d,true),B=liquido(V,anual('CDI_PCT',num($('mCdb').value),cdi,0),d,false);
+  const ga=A.liq-V,gb=B.liq-V,mx=Math.max(ga,gb,1),win=ga>=gb?'LCA':'CDB';
+  $('miniRes').innerHTML=`<div class="mini-adv"><span class="lbl">Vantagem ${win}</span><b>+ ${brl(Math.abs(ga-gb))}</b></div>
+   <div class="mini-bar"><span>LCA</span><i><b style="width:${ga/mx*100}%;background:var(--y)"></b></i><span>${brl(ga)}</span></div>
+   <div class="mini-bar"><span>CDB</span><i><b style="width:${gb/mx*100}%;background:#fff"></b></i><span>${brl(gb)}</span></div>
+   <div class="c-note">Rendimento líquido sobre R$ 100 mil · CDI ${pct(cdi)} · IR do CDB ${pct(ir(d),1)}. Equivalência: a LCA vale ${(num($('mLca').value)/(1-ir(d))).toLocaleString('pt-BR',{maximumFractionDigits:1})}% do CDI num CDB.</div>`;
+}
+['mLca','mCdb','mPrazo'].forEach(i=>$(i).addEventListener('input',mini));
+
+/* ---------- comparações ---------- */
+const QK='hub_comparacoes_v1',QF=['qValor','qCdi','qIpca','qDias','aNome','aTipo','aTaxa','aIsento','bNome','bTipo','bTaxa','bIsento'];
+try{const s=JSON.parse(localStorage.getItem(QK)||'null');if(s)QF.forEach(k=>{if(s[k]!==undefined){$(k).type==='checkbox'?$(k).checked=s[k]:$(k).value=s[k]}})}catch(e){}
+function calc(){
+  const o={};QF.forEach(k=>o[k]=$(k).type==='checkbox'?$(k).checked:$(k).value);try{localStorage.setItem(QK,JSON.stringify(o))}catch(e){}
+  const V=num(o.qValor)||0,cdi=num(o.qCdi)/100,ipca=num(o.qIpca)/100,d=Math.max(1,Math.round(num(o.qDias)||1));
+  const nA=esc(o.aNome||'A'),nB=esc(o.bNome||'B');
+  const aA=anual(o.aTipo,num(o.aTaxa),cdi,ipca),aB=anual(o.bTipo,num(o.bTaxa),cdi,ipca);
+  const A=liquido(V,aA,d,o.aIsento),B=liquido(V,aB,d,o.bIsento),dif=A.liq-B.liq,win=dif>=0?nA:nB;
+  // taxa que B precisaria (mesmo indexador) para empatar com A
+  let lo=-50,hi=500;const f=x=>liquido(V,anual(o.bTipo,x,cdi,ipca),d,o.bIsento).liq-A.liq;
+  for(let k=0;k<70;k++){const m=(lo+hi)/2;f(m)>0?hi=m:lo=m}const eqB=(lo+hi)/2;
+  const v=$('qVerdict');v.className='c-verdict skew good';
+  v.textContent=Math.abs(dif)<0.005?`Empate em ${d} dias`:`${win} rende mais: + ${brl(Math.abs(dif))} líquidos em ${d} dias`;
+  const k=(l,val,sub,hl,cls='')=>`<div class="c-kpi skew ${hl?'hl':''}"><div class="lbl ${hl?'y':''}">${l}</div><div class="v ${cls}">${val}</div><div class="s">${sub}</div></div>`;
+  $('qKpis').innerHTML=
+    k(`${nA} · ${esc(desc(o.aTipo,num(o.aTaxa)))}`,brl(A.liq),`rendimento ${brl(A.liq-V)} · ${o.aIsento?'isento':'IR '+brl(A.ir)}`,dif>=0)+
+    k(`${nB} · ${esc(desc(o.bTipo,num(o.bTaxa)))}`,brl(B.liq),`rendimento ${brl(B.liq-V)} · ${o.bIsento?'isento':'IR '+brl(B.ir)}`,dif<0)+
+    k('Diferença',`${dif>=0?'+':'−'} ${brl(Math.abs(dif))}`,`a favor de ${win} · ${pct(V?Math.abs(dif)/V:0)} do valor investido`,true,'pos')+
+    k(`Taxa bruta anual`,`${pct(aA)} × ${pct(aB)}`,`${nA} × ${nB}`,false)+
+    k(`${nB} precisa pagar`,esc(desc(o.bTipo,Math.round(eqB*100)/100)),`para empatar com ${nA} em ${d} dias`,false)+
+    k(`Alíquota de IR no prazo`,pct(ir(d),1),d<30?'atenção: abaixo de 30 dias incide IOF':'sobre o rendimento do tributado',false);
+  $('thA').textContent=(o.aNome||'A')+' líquido';$('thB').textContent=(o.bNome||'B')+' líquido';
+  $('qTbody').innerHTML=[[180,'6 meses'],[365,'1 ano'],[730,'2 anos'],[1095,'3 anos'],[1825,'5 anos']].map(([dd,lb])=>{
+    const a=liquido(V,aA,dd,o.aIsento).liq,b=liquido(V,aB,dd,o.bIsento).liq,w=a>=b;
+    return`<tr><td><b>${lb}</b></td><td>${pct(ir(dd),1)}</td><td class="${w?'win':''}">${brl(a)}</td><td class="${w?'':'win'}">${brl(b)}</td><td class="win">${w?nA:nB} +${brl(Math.abs(a-b))}</td></tr>`}).join('');
+  mini();
+}
+QF.forEach(k=>$(k).addEventListener('input',calc));QF.forEach(k=>$(k).addEventListener('change',calc));
+calc();
+
+/* ---------- rotas ---------- */
+const VIEWS={home:'home',carteira:'app',comparador:'cmp',comparacoes:'calc'};
+function go(){
+  let r=(location.hash||'').replace(/^#\/?/,'')||'home';if(!VIEWS[r])r='home';
+  Object.entries(VIEWS).forEach(([k,id])=>{$(id).hidden=k!==r});
+  $('toolbar').hidden=r!=='carteira';
+  document.querySelectorAll('.nav a[data-r]').forEach(a=>a.classList.toggle('on',a.dataset.r===r));
+  document.title=({home:'Hub do Assessor',carteira:'Montar carteira',comparador:'Simular troca',comparacoes:'Comparações'})[r]+' · Lobão Hub';
+  window.scrollTo({top:0});
+}
+addEventListener('hashchange',go);go();
+})();
+</script>
+</div>
+</body>
+</html>
