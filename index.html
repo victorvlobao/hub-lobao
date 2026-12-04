@@ -21,8 +21,8 @@ body{min-height:100vh;display:flex;align-items:center;justify-content:center;pad
 .card{position:relative;background:linear-gradient(180deg,#1b1b1b,#121212);padding:30px 34px 26px 40px;clip-path:polygon(14px 0,100% 0,calc(100% - 14px) 100%,0 100%)}
 .card::before{content:"";position:absolute;left:16px;top:0;bottom:0;width:5px;background:var(--y)}
 label{display:block;font-size:10.5px;letter-spacing:.2em;font-weight:800;color:var(--mut);text-transform:uppercase;margin-bottom:8px}
-input[type=password]{width:100%;background:#0e0e0e;border:1px solid #333;color:var(--tx);font:500 16px Inter,system-ui;padding:13px 12px;outline:none}
-input[type=password]:focus{border-color:var(--y)}
+input[type=password],input[type=text]{width:100%;background:#0e0e0e;border:1px solid #333;color:var(--tx);font:500 16px Inter,system-ui;padding:13px 12px;outline:none}
+input[type=password]:focus,input[type=text]:focus{border-color:var(--y)}
 .lem{display:flex;align-items:center;gap:10px;margin:16px 0 20px;font-size:13px;color:#ccc;cursor:pointer;text-transform:none;letter-spacing:0;font-weight:500}
 .lem input{width:17px;height:17px;accent-color:var(--y)}
 button{width:100%;background:var(--y);color:#111;border:0;font:900 13px Inter,system-ui;letter-spacing:.18em;text-transform:uppercase;padding:15px;cursor:pointer;clip-path:polygon(9px 0,100% 0,calc(100% - 9px) 100%,0 100%)}
@@ -36,33 +36,63 @@ button:hover{background:var(--y2)}button:disabled{opacity:.6;cursor:wait}
   <div class="brand">XP <span>Inc.</span></div>
   <div class="eb">Hub do assessor · acesso restrito</div>
   <div class="card">
-    <label for="senha">Senha de acesso</label>
-    <input type="password" id="senha" autocomplete="current-password" autofocus required>
+    <label for="usuario">Usuário</label>
+    <input type="text" id="usuario" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="nome.sobrenome" autofocus required>
+    <label for="senha" style="margin-top:16px">Senha</label>
+    <input type="password" id="senha" autocomplete="current-password" required>
     <label class="lem"><input type="checkbox" id="lembrar" checked> Manter conectado neste aparelho</label>
     <button id="entrar">Entrar</button>
     <div class="erro" id="erro"></div>
   </div>
-  <div class="nota">Ferramenta pessoal de apoio ao assessor.<br>Não é um canal oficial da XP Inc. e não pede dados de conta.</div>
+  <div class="nota">Ferramenta pessoal de apoio ao assessor.<br>Não é um canal oficial da XP Inc.; use o usuário do hub, não a senha da XP.</div>
 </form>
 <script>
+/* Acesso do Hub: usuário + senha.
+   1) A senha desembrulha a chave do app (hub.enc) — só abre com usuário/senha certos.
+   2) A mesma conta entra no Firebase (nuvem), e cada usuário salva no próprio cofre.
+   3) Os dados da nuvem são criptografados com uma chave derivada da senha do usuário. */
+const FB={apiKey:'AIzaSyDvW7Os7FFkUtdhofHAP8h2YSuGgWGjorI',authDomain:'lobao-hub.firebaseapp.com',projectId:'lobao-hub',storageBucket:'lobao-hub.firebasestorage.app',messagingSenderId:'102267007162',appId:'1:102267007162:web:4ff6be4b95755337295283'};
+const SDK='https://www.gstatic.com/firebasejs/10.12.0/';
+const DOMINIO='hub-lobao.app';
+const SINC=k=>/^(hub_|proposta_carteira|comparador_investimentos)/.test(k);
 const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
-const toB64=buf=>btoa(String.fromCharCode(...new Uint8Array(buf)));
+const toB64=buf=>{const a=new Uint8Array(buf);let s='';for(let i=0;i<a.length;i+=0x8000)s+=String.fromCharCode.apply(null,a.subarray(i,i+0x8000));return btoa(s)};
+const ls=localStorage;
 let cofre=null;
 async function lerCofre(){if(!cofre){const r=await fetch('hub.enc',{cache:'no-store'});if(!r.ok)throw new Error('arquivo');cofre=await r.json()}return cofre}
-async function chaveDaSenha(senha,c){const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(senha),'PBKDF2',false,['deriveKey']);
-  return crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(c.sal),iterations:c.iter,hash:'SHA-256'},base,{name:'AES-GCM',length:256},true,['decrypt'])}
-async function abrir(key,c){const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(c.iv)},key,b64(c.dados));
+async function pbkdf2(senha,sal,it,usos){const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(senha),'PBKDF2',false,['deriveKey']);
+  return crypto.subtle.deriveKey({name:'PBKDF2',salt:sal,iterations:it,hash:'SHA-256'},base,{name:'AES-GCM',length:256},true,usos)}
+async function abrirApp(K,c){const key=await crypto.subtle.importKey('raw',K,'AES-GCM',false,['decrypt']);
+  const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(c.iv)},key,b64(c.dados));
   return await new Response(new Blob([pt]).stream().pipeThrough(new DecompressionStream('gzip'))).text()}
 function mostrar(html){document.open();document.write(html);document.close()}
-function guardada(){try{return localStorage.getItem('acesso_chave')||sessionStorage.getItem('acesso_chave')}catch(e){return null}}
-function esquecer(){try{localStorage.removeItem('acesso_chave');sessionStorage.removeItem('acesso_chave')}catch(e){}}
-(async()=>{const k=guardada();if(!k)return;try{const c=await lerCofre(),key=await crypto.subtle.importKey('raw',b64(k),'AES-GCM',true,['decrypt']);mostrar(await abrir(key,c))}catch(e){esquecer()}})();
+const script=u=>new Promise((res,rej)=>{if(document.querySelector(`script[src="${u}"]`))return res();const s=document.createElement('script');s.src=u;s.onload=res;s.onerror=rej;document.head.appendChild(s)});
+async function firebaseOk(){try{await script(SDK+'firebase-app-compat.js');await script(SDK+'firebase-auth-compat.js');if(!firebase.apps.length)firebase.initializeApp(FB);return true}catch(e){return false}}
+async function entrarNuvem(usuario,senha,lembrar){if(!await firebaseOk())return'offline';const a=firebase.auth(),email=usuario+'@'+DOMINIO;
+  try{await a.setPersistence(lembrar?firebase.auth.Auth.Persistence.LOCAL:firebase.auth.Auth.Persistence.SESSION)}catch(e){}
+  try{await a.signInWithEmailAndPassword(email,senha);return'ok'}catch(e){
+    if(/invalid-credential|user-not-found|invalid-login/.test(e.code||'')){try{await a.createUserWithEmailAndPassword(email,senha);return'criada'}catch(e2){return(e2.code||'')==='auth/email-already-in-use'?'senha-nuvem':'erro'}}
+    return/network/.test(e.code||'')?'offline':'erro'}}
+function trocarUsuario(u,nome){const ant=ls.getItem('acesso_usuario');
+  if(ant&&ant!==u){const ks=[];for(let i=0;i<ls.length;i++){const k=ls.key(i);if(SINC(k)||/^sync_/.test(k))ks.push(k)}ks.forEach(k=>ls.removeItem(k))}
+  ls.setItem('acesso_usuario',u);if(!ls.getItem('hub_nome'))ls.setItem('hub_nome',JSON.stringify(nome))}
+function esquecer(){['acesso_chave','acesso_usuario_ativo'].forEach(k=>{try{ls.removeItem(k);sessionStorage.removeItem(k)}catch(e){}})}
+// entrada automática (manter conectado)
+(async()=>{let k=null;try{k=ls.getItem('acesso_chave')||sessionStorage.getItem('acesso_chave')}catch(e){}if(!k)return;
+  try{const c=await lerCofre();mostrar(await abrirApp(b64(k),c))}catch(e){esquecer()}})();
 document.getElementById('f').addEventListener('submit',async e=>{e.preventDefault();const bt=document.getElementById('entrar'),er=document.getElementById('erro');er.textContent='';bt.disabled=true;bt.textContent='Abrindo…';
-  try{const c=await lerCofre(),key=await chaveDaSenha(document.getElementById('senha').value,c);let html;
-    try{html=await abrir(key,c)}catch(x){throw new Error('senha')}
-    const raw=toB64(await crypto.subtle.exportKey('raw',key));try{(document.getElementById('lembrar').checked?localStorage:sessionStorage).setItem('acesso_chave',raw)}catch(x){}
+  const usuario=document.getElementById('usuario').value.trim().toLowerCase(),senha=document.getElementById('senha').value,lembrar=document.getElementById('lembrar').checked;
+  try{const c=await lerCofre(),ent=(c.usuarios||{})[usuario];if(!ent)throw new Error('senha');
+    let K;try{const wk=await pbkdf2(senha,b64(ent.sal),c.iter,['decrypt']);K=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(ent.iv)},wk,b64(ent.k)))}catch(x){throw new Error('senha')}
+    const html=await abrirApp(K,c);
+    trocarUsuario(usuario,ent.nome||usuario);
+    bt.textContent='Conectando à nuvem…';
+    const sal=new TextEncoder().encode('hub-sync:'+usuario),ck=await pbkdf2(senha,sal,310000,['encrypt','decrypt']);
+    ls.setItem('sync_chave',toB64(await crypto.subtle.exportKey('raw',ck)));ls.setItem('sync_sal',toB64(sal));
+    const nv=await entrarNuvem(usuario,senha,lembrar);ls.setItem('sync_login',nv);
+    try{(lembrar?ls:sessionStorage).setItem('acesso_chave',toB64(K))}catch(x){}
     mostrar(html)}
-  catch(x){er.textContent=x.message==='senha'?'Senha incorreta.':'Não consegui carregar o hub. Verifique a conexão.';bt.disabled=false;bt.textContent='Entrar';document.getElementById('senha').select()}});
+  catch(x){er.textContent=x.message==='senha'?'Usuário ou senha incorretos.':'Não consegui carregar o hub. Verifique a conexão.';bt.disabled=false;bt.textContent='Entrar';document.getElementById('senha').select()}});
 </script>
 </body>
 </html>

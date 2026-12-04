@@ -13,13 +13,15 @@ Ferramentas de apoio para assessoria de investimentos, no visual preto e amarelo
 | Mercado | Gráficos de mercado · FIIs e ações · Radar de notícias |
 | Materiais | Apresentação (boas-vindas, portabilidade, revisão, PJ) |
 
-## Acesso por senha
-O app fica criptografado em `hub.enc` (AES-256-GCM, chave derivada da senha com PBKDF2-SHA256). O `index.html` é só a tela de acesso: ele baixa o `hub.enc` e abre no navegador quando a senha está certa. A senha não fica em nenhum arquivo do repositório.
+## Acesso (usuário e senha)
+Cada usuário entra com o próprio usuário e senha. O app fica criptografado em `hub.enc`: uma chave de conteúdo (AES-256-GCM) embrulhada uma vez por usuário, com uma chave derivada da senha dele (PBKDF2-SHA256). As senhas não ficam em nenhum arquivo do repositório.
 
-Para editar o app:
+A mesma conta entra no Firebase (`usuario@hub-lobao.app`), e cada usuário sincroniza o próprio cofre na nuvem, criptografado com a senha dele.
+
+Para editar o app ou trocar usuários/senhas:
 ```
-HUB_SENHA='...' python tools/cofre.py abrir hub.enc app.html    # gera o código aberto (não commitar)
-HUB_SENHA='...' python tools/cofre.py fechar app.html hub.enc   # criptografa de novo
+HUB_USUARIOS='{"usuario":"senha"}' python tools/cofre.py abrir hub.enc app.html      # código aberto (não commitar)
+HUB_USUARIOS='{"usuario":"senha", ...}' python tools/cofre.py fechar app.html hub.enc
 ```
 
 ## Dados
