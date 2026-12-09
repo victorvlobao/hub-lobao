@@ -19,7 +19,7 @@ from cryptography.hazmat.primitives.kdf.pbkdf2 import PBKDF2HMAC
 ITER = 310000
 b64 = lambda b: base64.b64encode(b).decode()
 unb64 = base64.b64decode
-NOMES = {'victor.lobao': 'Victor Lobão', 'rafael.dofler': 'Rafael Dofler'}
+NOMES = {'victor.lobao': 'Victor Lobão', 'rafael.dofler': 'Rafael Dofler', 'joao.vmedeiros': 'João Medeiros'}
 
 
 def derivar(senha, sal, it):
