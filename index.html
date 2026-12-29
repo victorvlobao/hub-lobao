@@ -73,8 +73,10 @@ async function entrarNuvem(usuario,senha,lembrar){if(!await firebaseOk())return'
   try{await a.signInWithEmailAndPassword(email,senha);return'ok'}catch(e){
     if(/invalid-credential|user-not-found|invalid-login/.test(e.code||'')){try{await a.createUserWithEmailAndPassword(email,senha);return'criada'}catch(e2){return(e2.code||'')==='auth/email-already-in-use'?'senha-nuvem':'erro'}}
     return/network/.test(e.code||'')?'offline':'erro'}}
+const RENOMEADOS={'rafael.dofler':'rafael.dorfler'}; // usuário antigo → novo: mantém os dados do aparelho
 function trocarUsuario(u,nome){const ant=ls.getItem('acesso_usuario');
-  if(ant&&ant!==u){const ks=[];for(let i=0;i<ls.length;i++){const k=ls.key(i);if(SINC(k)||/^sync_/.test(k))ks.push(k)}ks.forEach(k=>ls.removeItem(k))}
+  if(ant&&RENOMEADOS[ant]===u)ls.removeItem('hub_nome');
+  else if(ant&&ant!==u){const ks=[];for(let i=0;i<ls.length;i++){const k=ls.key(i);if(SINC(k)||/^sync_/.test(k))ks.push(k)}ks.forEach(k=>ls.removeItem(k))}
   ls.setItem('acesso_usuario',u);if(!ls.getItem('hub_nome'))ls.setItem('hub_nome',JSON.stringify(nome))}
 function esquecer(){['acesso_chave','acesso_usuario_ativo'].forEach(k=>{try{ls.removeItem(k);sessionStorage.removeItem(k)}catch(e){}})}
 // entrada automática (manter conectado)
